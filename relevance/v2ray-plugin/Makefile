@@ -6,12 +6,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=v2ray-plugin
-PKG_VERSION:=5.43.0
+PKG_VERSION:=5.57.0
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/teddysun/v2ray-plugin/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=74144d915931af4daae42cc12aa37222abb824aa8b1e34f7dce8c97c7c1c6368
+PKG_HASH:=ef822ff51fb0085bf41673e7bdbdaf2441d31e63ab053cec312264ad5d2461ac
 
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE

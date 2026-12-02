@@ -1,16 +1,15 @@
 local api = require "luci.passwall.api"
-local appname = "passwall"
 local fs = api.fs
 local sys = api.sys
-local uci = api.uci
 local datatypes = api.datatypes
-local path = string.format("/usr/share/%s/rules/", appname)
-local gfwlist_path = "/usr/share/passwall/rules/gfwlist"
-local chnlist_path = "/usr/share/passwall/rules/chnlist"
-local chnroute_path = "/usr/share/passwall/rules/chnroute"
+local path = string.format("/etc/%s/rules/", api.appname)
+local gfwlist_path = "/usr/share/" .. api.appname .. "/rules/gfwlist"
+local chnlist_path = "/usr/share/" .. api.appname .. "/rules/chnlist"
+local chnroute_path = "/usr/share/" .. api.appname .. "/rules/chnroute"
 
-m = Map(appname)
-api.set_apply_on_parse(m)
+api.set_default_cbi()
+
+m = Map()
 
 function clean_text(text)
 	local nbsp = string.char(0xC2, 0xA0) -- 不间断空格（U+00A0）
@@ -45,22 +44,19 @@ o.cfgvalue = function(self, section)
 end
 o.write = function(self, section, value)
 	fs.writefile(direct_host, value:gsub("\r\n", "\n"))
-	sys.call("rm -rf /tmp/etc/passwall_tmp/dns_*")
 end
 o.remove = function(self, section, value)
 	fs.writefile(direct_host, "")
-	sys.call("rm -rf /tmp/etc/passwall_tmp/dns_*")
 end
 o.validate = function(self, value)
 	local hosts= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(hosts, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(hosts, api.trim(w)) end)
 	for index, host in ipairs(hosts) do
-		if host:sub(1, 1) == "#" or host:sub(1, 8) == "geosite:" then
-			return value
-		end
-		if not datatypes.hostname(host) then
-			return nil, host .. " " .. translate("Not valid domain name, please re-enter!")
+		if host ~= "" and not host:find("^#") and not host:find("^geosite:") then
+			if not datatypes.hostname(host) then
+				return nil, host .. " " .. translate("Not valid domain name, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -83,13 +79,12 @@ end
 o.validate = function(self, value)
 	local ipmasks= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, api.trim(w)) end)
 	for index, ipmask in ipairs(ipmasks) do
-		if ipmask:sub(1, 1) == "#" or ipmask:sub(1, 6) == "geoip:" then
-			return value
-		end
-		if not ( datatypes.ipmask4(ipmask) or datatypes.ipmask6(ipmask) ) then
-			return nil, ipmask .. " " .. translate("Not valid IP format, please re-enter!")
+		if ipmask ~= "" and not ipmask:find("^#") and not ipmask:find("^geoip:") then
+			if not ( datatypes.ipmask4(ipmask) or datatypes.ipmask6(ipmask) ) then
+				return nil, ipmask .. " " .. translate("Not valid IP format, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -105,22 +100,19 @@ o.cfgvalue = function(self, section)
 end
 o.write = function(self, section, value)
 	fs.writefile(proxy_host, value:gsub("\r\n", "\n"))
-	sys.call("rm -rf /tmp/etc/passwall_tmp/dns_*")
 end
 o.remove = function(self, section, value)
 	fs.writefile(proxy_host, "")
-	sys.call("rm -rf /tmp/etc/passwall_tmp/dns_*")
 end
 o.validate = function(self, value)
 	local hosts= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(hosts, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(hosts, api.trim(w)) end)
 	for index, host in ipairs(hosts) do
-		if host:sub(1, 1) == "#" or host:sub(1, 8) == "geosite:" then
-			return value
-		end
-		if not datatypes.hostname(host) then
-			return nil, host .. " " .. translate("Not valid domain name, please re-enter!")
+		if host ~= "" and not host:find("^#") and not host:find("^geosite:") then
+			if not datatypes.hostname(host) then
+				return nil, host .. " " .. translate("Not valid domain name, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -143,13 +135,12 @@ end
 o.validate = function(self, value)
 	local ipmasks= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, api.trim(w)) end)
 	for index, ipmask in ipairs(ipmasks) do
-		if ipmask:sub(1, 1) == "#" or ipmask:sub(1, 6) == "geoip:" then
-			return value
-		end
-		if not ( datatypes.ipmask4(ipmask) or datatypes.ipmask6(ipmask) ) then
-			return nil, ipmask .. " " .. translate("Not valid IP format, please re-enter!")
+		if ipmask ~= "" and not ipmask:find("^#") and not ipmask:find("^geoip:") then
+			if not ( datatypes.ipmask4(ipmask) or datatypes.ipmask6(ipmask) ) then
+				return nil, ipmask .. " " .. translate("Not valid IP format, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -172,13 +163,12 @@ end
 o.validate = function(self, value)
 	local hosts= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(hosts, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(hosts, api.trim(w)) end)
 	for index, host in ipairs(hosts) do
-		if host:sub(1, 1) == "#" or host:sub(1, 8) == "geosite:" then
-			return value
-		end
-		if not datatypes.hostname(host) then
-			return nil, host .. " " .. translate("Not valid domain name, please re-enter!")
+		if host ~= "" and not host:find("^#") and not host:find("^geosite:") then
+			if not datatypes.hostname(host) then
+				return nil, host .. " " .. translate("Not valid domain name, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -201,13 +191,12 @@ end
 o.validate = function(self, value)
 	local ipmasks= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, api.trim(w)) end)
 	for index, ipmask in ipairs(ipmasks) do
-		if ipmask:sub(1, 1) == "#" or ipmask:sub(1, 6) == "geoip:" then
-			return value
-		end
-		if not ( datatypes.ipmask4(ipmask) or datatypes.ipmask6(ipmask) ) then
-			return nil, ipmask .. " " .. translate("Not valid IP format, please re-enter!")
+		if ipmask ~= "" and not ipmask:find("^#") and not ipmask:find("^geoip:") then
+			if not ( datatypes.ipmask4(ipmask) or datatypes.ipmask6(ipmask) ) then
+				return nil, ipmask .. " " .. translate("Not valid IP format, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -230,13 +219,12 @@ end
 o.validate = function(self, value)
 	local ipmasks= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, api.trim(w)) end)
 	for index, ipmask in ipairs(ipmasks) do
-		if ipmask:sub(1, 1) == "#" then
-			return value
-		end
-		if not datatypes.ipmask4(ipmask) then
-			return nil, ipmask .. " " .. translate("Not valid IPv4 format, please re-enter!")
+		if ipmask ~= "" and not ipmask:find("^#") then
+			if not datatypes.ipmask4(ipmask) then
+				return nil, ipmask .. " " .. translate("Not valid IPv4 format, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -259,13 +247,12 @@ end
 o.validate = function(self, value)
 	local ipmasks= {}
 	value = clean_text(value)
-	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, w) end)
+	string.gsub(value, '[^' .. "\r\n" .. ']+', function(w) table.insert(ipmasks, api.trim(w)) end)
 	for index, ipmask in ipairs(ipmasks) do
-		if ipmask:sub(1, 1) == "#" then
-			return value
-		end
-		if not datatypes.ipmask6(ipmask) then
-			return nil, ipmask .. " " .. translate("Not valid IPv6 format, please re-enter!")
+		if ipmask ~= "" and not ipmask:find("^#") then
+			if not datatypes.ipmask6(ipmask) then
+				return nil, ipmask .. " " .. translate("Not valid IPv6 format, please re-enter!")
+			end
 		end
 	end
 	return value
@@ -325,9 +312,9 @@ if fs.access(chnroute_path) then
 	]], translate("Read List"))
 end
 
-m:append(Template(appname .. "/rule_list/js"))
+m:appendTemplate("/rule_list/js")
 
-local geo_dir = (uci:get(appname, "@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"):match("^(.*)/")
+local geo_dir = (api.uci_get_c("@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"):match("^(.*)/")
 local geosite_path = geo_dir .. "/geosite.dat"
 local geoip_path = geo_dir .. "/geoip.dat"
 if api.finded_com("geoview") and fs.access(geosite_path) and fs.access(geoip_path) then
@@ -335,7 +322,7 @@ if api.finded_com("geoview") and fs.access(geosite_path) and fs.access(geoip_pat
 		s:tab("geoview", translate("Geo View"))
 		o = s:taboption("geoview", DummyValue, "_geoview_fieldset")
 		o.rawhtml = true
-		o.template = appname .. "/rule_list/geoview"
+		o.template = m:template_path("/rule_list/geoview")
 	end
 end
 
@@ -343,4 +330,8 @@ m.on_before_save = function(self)
 	m:set("@global[0]", "flush_set", "1")
 end
 
-return m
+m.on_after_save = function(self)
+	self.redirect_after_save = true
+end
+
+return api.return_map(m)
