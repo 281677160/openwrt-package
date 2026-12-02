@@ -19,37 +19,98 @@ case "$USE_TABLES" in
 		;;
 esac
 
-netflix() {
-	local port="$1"
-	if [ -f "$TMP_DNSMASQ_PATH/gfw_list.conf" ] && [ -s /etc/ssrplus/netflix.list ]; then
-		grep -vE '^\s*#|^\s*$' /etc/ssrplus/netflix.list > /tmp/ssrplus_netflix.list.clean
-		if [ -s /tmp/ssrplus_netflix.list.clean ]; then
-			grep -v -F -f /tmp/ssrplus_netflix.list.clean "$TMP_DNSMASQ_PATH/gfw_list.conf" > "$TMP_DNSMASQ_PATH/gfw_list.conf.tmp"
-			mv "$TMP_DNSMASQ_PATH/gfw_list.conf.tmp" "$TMP_DNSMASQ_PATH/gfw_list.conf"
-			if [ -f "$TMP_DNSMASQ_PATH/gfw_base.conf" ]; then
-				grep -v -F -f /tmp/ssrplus_netflix.list.clean "$TMP_DNSMASQ_PATH/gfw_base.conf" > "$TMP_DNSMASQ_PATH/gfw_base.conf.tmp"
-				mv "$TMP_DNSMASQ_PATH/gfw_base.conf.tmp" "$TMP_DNSMASQ_PATH/gfw_base.conf"
-			fi
-		fi
-		rm -f /tmp/ssrplus_netflix.list.clean
-	fi
-	if [ "$nft_support" = "1" ]; then
-		# 移除 ipset
-		cat /etc/ssrplus/netflix.list | sed '/^$/d' | sed '/#/d' | sed "/.*/s/.*/server=\/&\/127.0.0.1#$port\nnftset=\/&\/inet#ss_spec#netflix/" >$TMP_DNSMASQ_PATH/netflix_forward.conf
-	elif [ "$nft_support" = "0" ]; then
-		cat /etc/ssrplus/netflix.list | sed '/^$/d' | sed '/#/d' | sed "/.*/s/.*/server=\/&\/127.0.0.1#$port\nipset=\/&\/netflix/" >$TMP_DNSMASQ_PATH/netflix_forward.conf
-	fi
-}
-mkdir -p $TMP_DNSMASQ_PATH
-
-run_mode=$(uci_get_by_type global run_mode router)
-
-if [ "$run_mode" = "oversea" ]; then
-	cp -rf /etc/ssrplus/oversea_list.conf $TMP_DNSMASQ_PATH/
+# ============================================================
+# IDN（国际化域名）处理
+# dnsmasq、nftset、ipset 只识别 punycode（xn-- 格式）。
+# 中文域名必须转成 punycode 才能下发，否则 dnsmasq 的
+# legal_hostname() 校验会失败并 ret_err("bad address")，
+# 整个 dnsmasq 进程退出，导致所有 DNS 解析和代理规则失效。
+#
+# 若系统无 idn2，会跳过所有非 ASCII 域名（记 WARNING），
+# 避免 dnsmasq fatal。
+# ============================================================
+if command -v idn2 >/dev/null 2>&1; then
+	HAVE_IDN2=1
 else
-	cp -rf /etc/ssrplus/gfw_list.conf $TMP_DNSMASQ_PATH/
-	cp -rf /etc/ssrplus/gfw_base.conf $TMP_DNSMASQ_PATH/
+	HAVE_IDN2=0
+	echolog "gfw2ipset: WARNING idn2 not found, non-ASCII domains in black.list/white.list/deny.list will be SKIPPED (dnsmasq cannot handle them). Install idn2 or use xn-- form."
 fi
+
+idn_line() {
+	local result non_ascii
+
+	# 有 idn2：转换，失败 fallback 原值
+	if [ "$HAVE_IDN2" = "1" ]; then
+		result=$(idn2 --quiet "$1" 2>/dev/null)
+		if [ -n "$result" ]; then
+			printf '%s\n' "$result"
+			return
+		fi
+		printf '%s\n' "$1"
+		return
+	fi
+
+	# 无 idn2：含非 ASCII 字节的域名必须跳过
+	# 否则 dnsmasq 会在 legal_hostname() 校验时直接 exit
+	non_ascii=$(printf '%s' "$1" | LC_ALL=C tr -d '\000-\177')
+	if [ -n "$non_ascii" ]; then
+		echolog "gfw2ipset: SKIP non-ASCII domain '$1' (idn2 not installed, would cause dnsmasq to fail)"
+		return
+	fi
+
+	# 纯 ASCII 域名原样输出
+	printf '%s\n' "$1"
+}
+
+# 处理 list 文件：
+#   - 去 \r（CRLF）
+#   - 去行内注释（domain.com # xxx → domain.com）
+#   - trim 首尾空白
+#   - 删空行
+#   - IDN2 转换（中文域名 → xn--，无 idn2 时跳过非 ASCII）
+#   - || [ -n "$line" ] 保证末行无换行符时也被处理
+process_list_file() {
+	local list_file="$1"
+	[ -s "$list_file" ] || return 0
+	sed -e 's/\r//g' \
+	    -e 's/[[:space:]]*#.*$//' \
+	    -e 's/^[[:space:]]*//' \
+	    -e 's/[[:space:]]*$//' \
+	    -e '/^$/d' "$list_file" |
+	while IFS= read -r line || [ -n "$line" ]; do
+		idn_line "$line"
+	done
+}
+
+mkdir -p $TMP_DNSMASQ_PATH
+CLEAN_DIR="$TMP_DNSMASQ_PATH/idn-clean"
+mkdir -p "$CLEAN_DIR"
+
+# ============================================================
+# 预生成所有 list 的 punycode 版本（放在 /tmp，避开只读 fs）
+# ============================================================
+blacklist_clean="$CLEAN_DIR/black.list.clean"
+whitelist_clean="$CLEAN_DIR/white.list.clean"
+denylist_clean="$CLEAN_DIR/deny.list.clean"
+
+process_list_file /etc/ssrplus/black.list > "$blacklist_clean"
+process_list_file /etc/ssrplus/white.list > "$whitelist_clean"
+process_list_file /etc/ssrplus/deny.list  > "$denylist_clean"
+
+echolog "gfw2ipset: IDN2 clean done: black=$(wc -l < "$blacklist_clean"), white=$(wc -l < "$whitelist_clean"), deny=$(wc -l < "$denylist_clean")"
+
+run_mode=$(normalize_run_mode)
+gfw_set="4#inet#ss_spec#gfwlist"
+black_set="4#inet#ss_spec#blacklist"
+white_set="4#inet#ss_spec#whitelist_domain"
+if ipv6_enabled; then
+	gfw_set="$gfw_set,6#inet#ss_spec#gfwlist6"
+	black_set="$black_set,6#inet#ss_spec#blacklist6"
+	white_set="$white_set,6#inet#ss_spec#whitelist_domain6"
+fi
+
+cp -rf /etc/ssrplus/gfw_list.conf $TMP_DNSMASQ_PATH/
+cp -rf /etc/ssrplus/gfw_base.conf $TMP_DNSMASQ_PATH/
 
 for conf_file in gfw_base.conf gfw_list.conf; do
 	conf="$TMP_DNSMASQ_PATH/$conf_file"
@@ -58,75 +119,115 @@ for conf_file in gfw_base.conf gfw_list.conf; do
 	if [ "$run_mode" = "gfw" ]; then
 		if [ "$nft_support" = "1" ]; then
 			# gfw + nft：ipset → nftset
-			sed -i 's|ipset=/\([^/]*\)/\([^[:space:]]*\)|nftset=/\1/inet#ss_spec#\2|g' "$conf"
+			sed -i "s|^ipset=/\\([^/]*\\)/gfwlist$|nftset=/\\1/$gfw_set|" "$conf"
 		fi
 	else
 		# 非 gfw：无条件清理所有分流引用
-		# sed -i '/^[[:space:]]*\(ipset=\|nftset=\)/d' "$conf"
-		sed -i '/^[[:space:]]*ipset=/d' "$conf"
+		sed -i '/^[[:space:]]*\(ipset=\|nftset=\)/d' "$conf"
 	fi
 done
 
-if [ "$(uci_get_by_type global netflix_enable 0)" == "1" ]; then
-	# 只有开启 NetFlix分流 才需要取值
-	SHUNT_SERVER=$(uci_get_by_type global netflix_server nil)
-else
-	# 没有开启 设置为 nil
-	SHUNT_SERVER=nil
-fi
-case "$SHUNT_SERVER" in
-nil)
-	rm -f $TMP_DNSMASQ_PATH/netflix_forward.conf
-	;;
-$(uci_get_by_type global global_server nil) | $switch_server | same)
-	netflix $dns_port
-	;;
-*)
-	netflix $tmp_shunt_dns_port
-	;;
-esac
+# ============================================================
+# 从 gfw_list.conf / gfw_base.conf 中过滤掉用户列表中的域名
+# ============================================================
+filter_gfw_by_list() {
+	local list="$1"
+	[ -s "$list" ] || return 0
+	for target_file in "$TMP_DNSMASQ_PATH/gfw_list.conf" "$TMP_DNSMASQ_PATH/gfw_base.conf"; do
+		[ -f "$target_file" ] || continue
+		tmp_file="${target_file}.tmp"
+		awk -v list="$list" '
+		BEGIN {
+			while ((getline line < list) > 0) {
+				gsub(/\r/, "", line)
+				if (line != "") {
+					domain[line] = 1
+					# 同时支持 *.domain
+					domain["*." line] = 1
+				}
+			}
+			close(list)
+		}
+		{
+			# 提取 server=/domain/xxx
+			if ($0 ~ /^server=\//) {
+				split($0, m, "/")
+				if (m[2] in domain) next
+			}
+			# 提取 ipset=/domain/xxx
+			if ($0 ~ /^(ipset|nftset)=\//) {
+				split($0, m, "/")
+				if (m[2] in domain) next
+			}
+			print
+		}
+		' "$target_file" > "$tmp_file"
+		mv "$tmp_file" "$target_file"
+	done
+}
 
-# 此处使用 for 方式读取 防止 /etc/ssrplus/ 目录下的 black.list white.list deny.list 等2个或多个文件一行中存在空格 比如:# abc.com 而丢失：server
-# Optimize: Batch filter using grep
-for list_file in /etc/ssrplus/black.list /etc/ssrplus/white.list /etc/ssrplus/deny.list; do
-	if [ -s "$list_file" ]; then
-		grep -vE '^\s*#|^\s*$' "$list_file" > "${list_file}.clean"
-		if [ -s "${list_file}.clean" ]; then
-			for target_file in "$TMP_DNSMASQ_PATH/gfw_list.conf" "$TMP_DNSMASQ_PATH/gfw_base.conf"; do
-				if [ -f "$target_file" ]; then
-					grep -v -F -f "${list_file}.clean" "$target_file" > "${target_file}.tmp"
-					mv "${target_file}.tmp" "$target_file"
-				fi
-			done
-		fi
-		rm -f "${list_file}.clean"
-	fi
-done
+filter_gfw_by_list "$blacklist_clean"
+filter_gfw_by_list "$whitelist_clean"
+filter_gfw_by_list "$denylist_clean"
 
-# 此处直接使用 cat 因为有 sed '/#/d' 删除了 数据
+# ============================================================
+# 生成 blacklist_forward.conf / whitelist_forward.conf / denylist.conf
+# 源文件是 .clean（已 IDN2 转换，纯 ASCII）
+# ============================================================
 if [ "$nft_support" = "1" ]; then
-	cat /etc/ssrplus/black.list | sed '/^$/d' | sed '/#/d' | sed "/.*/s/.*/server=\/&\/127.0.0.1#$dns_port\nnftset=\/&\/inet#ss_spec#blacklist/" >$TMP_DNSMASQ_PATH/blacklist_forward.conf
-	cat /etc/ssrplus/white.list | sed '/^$/d' | sed '/#/d' | sed "/.*/s/.*/server=\/&\/127.0.0.1\nnftset=\/&\/inet#ss_spec#whitelist/" >$TMP_DNSMASQ_PATH/whitelist_forward.conf
+	sed -e "s/.*/server=\/&\/127.0.0.1#$dns_port\nnftset=\/&\/$black_set/" "$blacklist_clean" > "$TMP_DNSMASQ_PATH/blacklist_forward.conf"
+	sed -e "s/.*/nftset=\/&\/$white_set/" "$whitelist_clean" > "$TMP_DNSMASQ_PATH/whitelist_forward.conf"
 elif [ "$nft_support" = "0" ]; then
-	cat /etc/ssrplus/black.list | sed '/^$/d' | sed '/#/d' | sed "/.*/s/.*/server=\/&\/127.0.0.1#$dns_port\nipset=\/&\/blacklist/" >$TMP_DNSMASQ_PATH/blacklist_forward.conf
-	cat /etc/ssrplus/white.list | sed '/^$/d' | sed '/#/d' | sed "/.*/s/.*/server=\/&\/127.0.0.1\nipset=\/&\/whitelist/" >$TMP_DNSMASQ_PATH/whitelist_forward.conf
+	sed -e "s/.*/server=\/&\/127.0.0.1#$dns_port\nipset=\/&\/blacklist/" "$blacklist_clean" > "$TMP_DNSMASQ_PATH/blacklist_forward.conf"
+	sed -e "s/.*/ipset=\/&\/whitelist/" "$whitelist_clean" > "$TMP_DNSMASQ_PATH/whitelist_forward.conf"
 fi
-cat /etc/ssrplus/deny.list | sed '/^$/d' | sed '/#/d' | sed "/.*/s/.*/address=\/&\//" >$TMP_DNSMASQ_PATH/denylist.conf
 
+sed -e "s/.*/address=\/&\//" "$denylist_clean" > "$TMP_DNSMASQ_PATH/denylist.conf"
+
+# ============================================================
+# ad.conf 过滤
+# ============================================================
 if [ "$(uci_get_by_type global adblock 0)" == "1" ]; then
-	cp -f /etc/ssrplus/ad.conf $TMP_DNSMASQ_PATH/
+	cp -f /etc/ssrplus/ad.conf "$TMP_DNSMASQ_PATH/"
 	if [ -f "$TMP_DNSMASQ_PATH/ad.conf" ]; then
-		for list_file in /etc/ssrplus/black.list /etc/ssrplus/white.list /etc/ssrplus/deny.list /etc/ssrplus/netflix.list; do
-			if [ -s "$list_file" ]; then
-				grep -vE '^\s*#|^\s*$' "$list_file" > "${list_file}.clean"
-				if [ -s "${list_file}.clean" ]; then
-					grep -v -F -f "${list_file}.clean" "$TMP_DNSMASQ_PATH/ad.conf" > "$TMP_DNSMASQ_PATH/ad.conf.tmp"
-					mv "$TMP_DNSMASQ_PATH/ad.conf.tmp" "$TMP_DNSMASQ_PATH/ad.conf"
-				fi
-				rm -f "${list_file}.clean"
-			fi
+		for list in "$blacklist_clean" "$whitelist_clean" "$denylist_clean"; do
+			[ -s "$list" ] || continue
+			tmp_file="$TMP_DNSMASQ_PATH/ad.conf.tmp"
+			awk -v list="$list" '
+			BEGIN {
+				while ((getline line < list) > 0) {
+					gsub(/\r/, "", line)
+					if (line != "") {
+						domain[line] = 1
+						# 支持泛域名
+						domain["*." line] = 1
+					}
+				}
+				close(list)
+			}
+			{
+				keep = 1
+				# 精确匹配 server=/domain/
+				if ($0 ~ /^server=\//) {
+					split($0, m, "/")
+					if (m[2] in domain) keep = 0
+				}
+				# 精确匹配 ipset=/domain/
+				if ($0 ~ /^(ipset|nftset)=\//) {
+					split($0, m, "/")
+					if (m[2] in domain) keep = 0
+				}
+				if (keep) print
+			}
+			' "$TMP_DNSMASQ_PATH/ad.conf" > "$tmp_file"
+			mv "$tmp_file" "$TMP_DNSMASQ_PATH/ad.conf"
 		done
 	fi
 else
-	rm -f $TMP_DNSMASQ_PATH/ad.conf
+	rm -f "$TMP_DNSMASQ_PATH/ad.conf"
 fi
+
+# ============================================================
+# 清理临时文件
+# ============================================================
+rm -rf "$CLEAN_DIR"
