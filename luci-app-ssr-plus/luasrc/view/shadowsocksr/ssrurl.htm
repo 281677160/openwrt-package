@@ -1,11 +1,19 @@
 <%+cbi/valueheader%>
 <%
 local map = self.map
-local ss_type = map:get("@server_subscribe[0]", "ss_type")
+
+local has_ss_rust = luci.sys.exec('type -t -p sslocal 2>/dev/null || type -t -p ssserver 2>/dev/null') ~= ""
+local has_mihomo = luci.sys.exec('type -t -p mihomo 2>/dev/null || { test -x /usr/libexec/mihomo && echo /usr/libexec/mihomo; }') ~= ""
+local has_xray = luci.sys.exec('type -t -p xray 2>/dev/null') ~= ""
 -%>
 <script type="text/javascript">
 //<![CDATA[
-let ss_type = "<%=ss_type%>"
+let has_ss_rust = "<%=has_ss_rust%>"
+let has_mihomo = "<%=has_mihomo%>"
+let has_xray = "<%=has_xray%>"
+function hasMihomoOrXray() {
+	return has_mihomo === "true" || has_xray === "true";
+}
 
 function padright(str, cnt, pad) {
 	return str + Array(cnt + 1).join(pad);
@@ -25,6 +33,13 @@ function b64DecodeUnicode(str) {
 	return decodeURIComponent(Array.prototype.map.call(atob(str), function (c) {
 		return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
 	}).join(''));
+}
+
+function normalizeHost(host) {
+	if (host && host[0] === "[" && host[host.length - 1] === "]") {
+		return host.slice(1, -1);
+	}
+	return host;
 }
 
 function b64decutf8safe(str) {
@@ -100,6 +115,68 @@ function import_ssr_url(btn, urlname, sid) {
 		var event = document.createEvent("HTMLEvents");
 		event.initEvent("change", true, true);
 		switch (ssu[0]) {
+		case "snell":
+			if (has_mihomo !== "true") {
+				s.innerHTML = "<font style=\'color:red\'><%:No available Mihomo core to import this Snell node.%></font>";
+				return false;
+			}
+			try {
+				var url = new URL("http://" + ssu[1]);
+				var params = url.searchParams;
+			} catch(e) {
+				alert(e);
+				return false;
+			}
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = "v2ray";
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.v2ray_protocol')[0].value = "snell";
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.v2ray_protocol')[0].dispatchEvent(event);
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = normalizeHost(url.hostname);
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = url.port;
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.snell_psk')[0].value = decodeURIComponent(url.username || params.get("psk") || params.get("password") || "");
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.snell_version')[0].value = params.get("version") || params.get("v") || "4";
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.snell_obfs')[0].value = params.get("obfs") || params.get("obfs-mode") || params.get("obfs_mode") || "";
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.snell_obfs_host')[0].value = params.get("obfs-host") || params.get("obfs_host") || params.get("host") || "";
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
+			s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
+			return false;
+		case "anytls":
+			try {
+				var url = new URL("http://" + ssu[1]);
+				var params = url.searchParams;
+			} catch(e) {
+				alert(e);
+				return false;
+			}
+			if (!hasMihomoOrXray()) {
+				alert("AnyTLS requires Xray or Mihomo.");
+				return false;
+			}
+			function setAnytlsField(name, value) {
+				var field = document.getElementsByName('cbid.shadowsocksr.' + sid + '.' + name)[0];
+				if (!field) return;
+				if (field.type === "checkbox") field.checked = value;
+				else field.value = value;
+				field.dispatchEvent(event);
+			}
+			setAnytlsField("type", "v2ray");
+			setAnytlsField("v2ray_protocol", "anytls");
+			setAnytlsField("transport", "raw");
+			setAnytlsField("reality", false);
+			setAnytlsField("tls", true);
+			setAnytlsField("mux", false);
+			setAnytlsField("server", normalizeHost(url.hostname));
+			setAnytlsField("server_port", url.port || "443");
+			setAnytlsField("password", decodeURIComponent(url.username + (url.password ? ":" + url.password : "")));
+			setAnytlsField("tls_host", params.get("sni") || params.get("servername") || "");
+			setAnytlsField("tls_alpn", params.get("alpn") || "");
+			setAnytlsField("fingerprint", params.get("fp") || params.get("fingerprint") || "");
+			setAnytlsField("tls_CertSha", params.get("pcs") || "");
+			setAnytlsField("tls_CertByName", params.get("vcn") || "");
+			setAnytlsField("insecure", /^(1|true)$/i.test(params.get("insecure") || params.get("allowInsecure") || params.get("allow_insecure") || ""));
+			setAnytlsField("alias", url.hash ? decodeURIComponent(url.hash.slice(1)) : "");
+			s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
+			return false;
 		case "hysteria2":
 		case "hy2":
 			try {
@@ -110,28 +187,54 @@ function import_ssr_url(btn, urlname, sid) {
 				return false;
 			}
 
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = (ssu[0] === "hy2") ? "hysteria2" : ssu[0];
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = url.hostname;
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = url.port || "443";
-			if (params.get("lazy") === "1") { 
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.lazy_mode')[0].checked = true;
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.lazy_mode')[0].dispatchEvent(event);
+				// Mihomo/Xray Hysteria2 导入函数
+				function importAsV2RayHy2() {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = "v2ray"
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.v2ray_protocol')[0].value = (ssu[0] === "hy2") ? "hysteria2" : ssu[0];
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.v2ray_protocol')[0].dispatchEvent(event);
+				if (params.get("security") === "tls" || params.get("sni") || params.get("alpn") || (params.get("pcs") || params.get("vcn"))) {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].checked = true; // 设置 tls 为 true
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].dispatchEvent(event); // 触发事件
+					if (params.get("sni")) {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_host')[0].value = params.get("sni") || "";
+					}
+					if (params.get("alpn") && params.get("alpn").trim() !== "") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_alpn')[0].value = params.get("alpn") || "";
+					}
+					if (params.get("pcs") && params.get("pcs").trim() !== "") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_CertSha')[0].value = params.get("pcs") || "";
+					}
+					if (params.get("vcn") && params.get("vcn").trim() !== "") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_CertByName')[0].value = params.get("vcn") || "";
+					}
+				}
+				if (params.get("fm") && params.get("fm").trim() !== "") {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_finalmask')[0].checked = true; // 设置 enable_finalmask 为 true
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_finalmask')[0].dispatchEvent(event); // 触发事件
+
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.finalmask')[0].value = params.get("fm") || "";
+				}
 			}
+
+				if (!hasMihomoOrXray()) {
+					s.innerHTML = "<font style=\'color:red\'><%:No available Mihomo or Xray core to import this Hysteria2 node.%></font>";
+					return false;
+				}
+				importAsV2RayHy2();
+
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = normalizeHost(url.hostname);
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = url.port || "443";
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.hy2_auth')[0].value = decodeURIComponent(url.username);
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.hy2_auth')[0].dispatchEvent(event);
+
 			if (params.get("mport")) {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.flag_port_hopping')[0].checked = true; // 设置 flag_port_hopping 为 true
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.flag_port_hopping')[0].dispatchEvent(event); // 触发事件
 
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.port_range')[0].value = params.get("mport") || "";
 			}
-			if (params.get("protocol")) {
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.flag_transport')[0].checked = true; // 设置 flag_transport 为 true
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.flag_transport')[0].dispatchEvent(event); // 触发事件
-
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.transport_protocol')[0].value = params.get("protocol") || "udp";
-			}
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.hy2_auth')[0].value = decodeURIComponent(url.username);
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.hy2_auth')[0].dispatchEvent(event);
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.uplink_capacity')[0].value =
 				(params.get("upmbps") && params.get("upmbps").match(/\d+/)) ? params.get("upmbps").match(/\d+/)[0] : "";
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.downlink_capacity')[0].value =
@@ -140,33 +243,30 @@ function import_ssr_url(btn, urlname, sid) {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.flag_obfs')[0].checked = true; // 设置 flag_obfs 为 true
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.flag_obfs')[0].dispatchEvent(event); // 触发事件
 
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.obfs_type')[0].value = params.get("obfs");
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.salamander')[0].value = params.get("obfs-password") || params.get("obfs_password");
-			}
-			if (params.get("sni") || params.get("alpn")) {
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].checked = true; // 设置 flag_obfs 为 true
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].dispatchEvent(event); // 触发事件
-				if (params.get("sni")) {
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_host')[0].value = params.get("sni") || "";
-				}
-				if (params.get("alpn")) {
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_alpn')[0].value = params.get("alpn") || "";
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.obfs_type')[0].value = params.get("obfs");
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.obfs_type')[0].dispatchEvent(event); // 触发事件
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.salamander')[0].value = params.get("obfs-password") || params.get("obfs_password");
+				if (params.get("obfs") === "gecko") {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.obfs_MinPacketSize')[0].value = params.get("minPacketSize") || "512";
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.obfs_MaxPacketSize')[0].value = params.get("maxPacketSize") || "1200";
 				}
 			}
-			if (params.get("insecure") === "1") { 
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked = true;
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event);
+			var allowInsecureValue = params.get("allowInsecure") || params.get("insecure");
+			if (allowInsecureValue === "1" || allowInsecureValue === "true") {
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked = true; // 设置 insecure 为 true
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
 			}
-			if (params.get("pinSHA256")) {
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.pinsha256')[0].value = params.get("pinSHA256") || "";
+
+			if (params.get("tfo") === "1") {
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].checked = true; // 设置 fast_open 为 true
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].dispatchEvent(event); // 触发事件
 			}
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
 
 			s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
 			return false;
-		case "ss":
-			var url0 = (ssu[1] || "");
-			var param = "";
+			case "ss":
+				var url0 = (ssu[1] || "");
+				var param = "";
 
 			// 先分离 #（alias）
 			var hashIndex = url0.indexOf("#");
@@ -183,275 +283,406 @@ function import_ssr_url(btn, urlname, sid) {
 				url0 = url0.substring(0, queryIndex);
 			}
 
-			var params = Object.fromEntries(new URLSearchParams(query));
+				var params = Object.fromEntries(new URLSearchParams(query));
 
-			if ( ! params.type) {
-				// 普通 SS 导入逻辑
-				// 判断是否 SIP002 格式（即含 @）
-				if (url0.indexOf("@") !== -1) {
-					// === SIP002 格式 ===
-					var sipIndex = url0.indexOf("@");
-					// 先 URL 解码 base64 再解码
-					var userInfoB64 = decodeURIComponent(url0.substring(0, sipIndex));
-					var userInfo = b64decsafe(userInfoB64);
-					var userInfoSplitIndex = userInfo.indexOf(":");
-					if(userInfoSplitIndex < 0) {
-						// 格式错误
-						s.innerHTML = "<font style='color:red'><%:Userinfo format error.%></font>";
-						break;
+				function decodeURIComponentSafe(value) {
+					try {
+						return decodeURIComponent(value);
+					} catch (e) {
+						return value;
 					}
-					var method = userInfo.substring(0, userInfoSplitIndex);
-					var password = userInfo.substring(userInfoSplitIndex + 1);
-					var serverPart = url0.substring(sipIndex + 1);
-					var serverInfo = serverPart.split(":");
+				}
 
-					var server = serverInfo[0];
-					var port = serverInfo[1];
-
-					var plugin = "", pluginOpts = "";
-					if (params.plugin) {
-						var pluginParams = decodeURIComponent(params.plugin).split(";");
-						plugin = pluginParams.shift();
-						pluginOpts = pluginParams.join(";");
+				function decodeBase64Safe(value) {
+					try {
+						return b64decsafe(value);
+					} catch (e) {
+						return "";
 					}
-				} else {
-					// === Base64 SS2022 / 普通格式 的整体编码格式 ===
-					// 先 URL 解码整个字符串
-					var decodedUrl0 = decodeURIComponent(url0);
-					var sstr = b64decsafe(decodedUrl0);
-					if (!sstr) {
-						s.innerHTML = "<font style='color:red'><%:Base64 sstr failed.%></font>";
-						break;
+				}
+
+				function parseSSHostPort(serverPart) {
+					serverPart = (serverPart || "").trim();
+					var ipv6Match = serverPart.match(/^\[([^\]]+)\]:(\d+)$/);
+					if (ipv6Match) {
+						return { server: ipv6Match[1], port: ipv6Match[2] };
 					}
 
-					// 支持 SS2022 / 普通格式
-					var regex2022 = /^([^:]+):([^:]+):([^@]+)@([^:]+):(\d+)$/;
-					var regexNormal = /^([^:]+):([^@]+)@([^:]+):(\d+)$/;
-
-					var m2022 = sstr.match(regex2022);
-					var mNormal = sstr.match(regexNormal);
-
-					if (m2022) {
-						var method = m2022[1];
-						var password = m2022[2] + ":" + m2022[3];
-						var server = m2022[4];
-						var port = m2022[5];
-					} else if (mNormal) {
-						var method = mNormal[1];
-						var password = mNormal[2];
-						var server = mNormal[3];
-						var port = mNormal[4];
-					} else {
-						s.innerHTML = "<font style='color:red'><%:SS URL base64 sstr format not recognized.%></font>";
-						break;
+					var colonIndex = serverPart.lastIndexOf(":");
+					if (colonIndex > 0 && serverPart.indexOf(":") === colonIndex) {
+						return {
+							server: serverPart.substring(0, colonIndex),
+							port: serverPart.substring(colonIndex + 1)
+						};
 					}
 
-					var plugin = "", pluginOpts = "";
-					if (params["shadow-tls"]) {
-						try {
-							var decoded_tls = JSON.parse(atob(decodeURIComponent(params["shadow-tls"])));
-							plugin = "shadow-tls";
-							var versionFlag = "";
-							if (decoded_tls.version && !isNaN(decoded_tls.version)) {
-                				versionFlag = "v" + decoded_tls.version + "=1;";
+					return null;
+				}
+
+				function parseSSPluginInfo() {
+					var plugin = "";
+					var pluginOpts = "";
+
+					// 优先级：params["shadow-tls"] 存在时优先走 JSON 解码分支；
+					// 否则若 params.plugin 存在，走 plugin 透传分支。
+					if (params.plugin && !params["shadow-tls"]) {
+						var pluginInfo = decodeURIComponentSafe(params.plugin);
+						var pluginParts = pluginInfo.split(";");
+						plugin = pluginParts.shift() || "";
+						pluginOpts = pluginParts.join(";");
+						// 部分机场下发的插件名为 simple-obfs，这里映射为 obfs-local
+						if (plugin === "simple-obfs") {
+							plugin = "obfs-local";
+						}
+						// 规范化 shadow-tls 参数：
+						//   password / pwd / pass → passwd
+						//   version=N → vN=1（仅接受正整数；缺失或非法则丢弃）
+						if (plugin === "shadow-tls") {
+							var opts = [];
+							var seen = {};
+							var parts = pluginOpts.split(";");
+							for (var i = 0; i < parts.length; i++) {
+								var part = parts[i];
+								if (!part) continue;
+								var match = part.match(/^\s*([^=]+)=?(.*)\s*$/);
+								if (!match) continue;
+								var k = match[1].trim();
+								var v = (match[2] || "").trim();
+								if (!k) continue;
+
+								var kLower = k.toLowerCase();
+								if (kLower === "password" || kLower === "pwd" || kLower === "pass") {
+									k = "passwd";
+								} else if (kLower === "version") {
+									// 去除可选的 v/V 前缀，仅接受正整数
+									var version = v.replace(/^[vV]/, "");
+									if (/^[1-9]\d*$/.test(version)) {
+										k = "v" + version;
+										v = "1";
+									} else {
+										// 缺失或非法版本不生成 vN 参数
+										k = null;
+									}
+								}
+
+								if (k && !seen[k]) {
+									seen[k] = true;
+									opts.push(k + "=" + v);
+								}
 							}
-							pluginOpts = versionFlag + "host=" + (decoded_tls.host || "") + ";passwd=" + (decoded_tls.password || "");
+							pluginOpts = opts.join(";");
+						}
+					} else if (params["shadow-tls"]) {
+						try {
+							var rawTls = (params["shadow-tls"] || "").replace(/ /g, "+");
+							var decodedTls = JSON.parse(b64decsafe(decodeURIComponentSafe(rawTls)));
+							plugin = "shadow-tls";
+
+							// 按优先级读取密码，优先 SIP003 标准 passwd
+							var stPasswd = decodedTls.passwd;
+							if (stPasswd === undefined || stPasswd === null) stPasswd = decodedTls.password;
+							if (stPasswd === undefined || stPasswd === null) stPasswd = decodedTls.pwd;
+							if (stPasswd === undefined || stPasswd === null) stPasswd = decodedTls.pass;
+							if (stPasswd === undefined || stPasswd === null) stPasswd = "";
+							stPasswd = String(stPasswd);
+
+							// 仅接受正整数版本，不补充默认版本
+							var versionSuffix = "";
+							if (decodedTls.version !== undefined && decodedTls.version !== null) {
+								var version = String(decodedTls.version).replace(/^[vV]/, "");
+								if (/^[1-9]\d*$/.test(version)) {
+									versionSuffix = ";v" + version + "=1";
+								}
+							}
+
+							// 合成 SIP003 标准格式：
+							//   有合法版本：host=xxx;passwd=xxx;vN=1
+							//   无合法版本：host=xxx;passwd=xxx
+							var stHost = (decodedTls.host !== undefined && decodedTls.host !== null) ? String(decodedTls.host) : "";
+							pluginOpts = "host=" + stHost + ";passwd=" + stPasswd + versionSuffix;
 						} catch (e) {
 							console.log("shadow-tls decode failed:", e);
 						}
 					}
+
+					return {
+						plugin: plugin,
+						pluginOpts: pluginOpts
+					};
 				}
 
-				// 判断密码是否经过url编码
-				const isURLEncodedPassword = function(pwd) {
-					if (!/%[0-9A-Fa-f]{2}/.test(pwd)) return false;
-					try {
-						const decoded = decodeURIComponent(pwd.replace(/\+/g, "%20"));
-						const reencoded = encodeURIComponent(decoded);
-						return reencoded === pwd;
-					} catch (e) {
-						return false;
+				function parseSSNode() {
+					var userInfo = "";
+					var serverPart = "";
+					var atIndex = url0.lastIndexOf("@");
+
+					if (atIndex !== -1) {
+						var rawUserInfo = decodeURIComponentSafe(url0.substring(0, atIndex));
+						var decodedUserInfo = decodeBase64Safe(rawUserInfo);
+						userInfo = decodedUserInfo && decodedUserInfo.indexOf(":") !== -1 ? decodedUserInfo : rawUserInfo;
+						serverPart = url0.substring(atIndex + 1);
+					} else {
+						var decodedUrl0 = decodeBase64Safe(decodeURIComponentSafe(url0));
+						if (!decodedUrl0) {
+							return { error: "<%:Base64 sstr failed.%>" };
+						}
+						atIndex = decodedUrl0.lastIndexOf("@");
+						if (atIndex === -1) {
+							return { error: "<%:SS URL base64 sstr format not recognized.%>" };
+						}
+						userInfo = decodedUrl0.substring(0, atIndex);
+						serverPart = decodedUrl0.substring(atIndex + 1);
 					}
-				}
-				if (isURLEncodedPassword(password)) {
-					password = decodeURIComponent(password); // 解码URL编码
-				} else {
-					password = password; // 保持原始值
-				}
 
-				// === 填充配置项 ===
-				var has_ss_type = (ss_type === "ss-rust") ? "ss-rust" : "ss-libev";
-
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = ssu[0];
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.has_ss_type')[0].value = has_ss_type;
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.has_ss_type')[0].dispatchEvent(event);
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = server;
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = port;
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.password')[0].value = password || "";
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.encrypt_method_ss')[0].value = method;
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.encrypt_method_ss')[0].dispatchEvent(event);
-
-				if (plugin && plugin !== "none") {
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_plugin')[0].checked = true; // 设置 enable_plugin 为 true
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_plugin')[0].dispatchEvent(event); // 触发事件
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.plugin')[0].value = plugin;
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.plugin')[0].dispatchEvent(event);
-					if (plugin !== undefined) {
-						document.getElementsByName('cbid.shadowsocksr.' + sid + '.plugin_opts')[0].value = pluginOpts || "";
+					if (userInfo.indexOf(":") === -1) {
+						userInfo = "none:" + userInfo;
 					}
-				} else {
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_plugin')[0].checked = false;
-				}
 
-				if (param != undefined) {
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = decodeURIComponent(param);
-				}
-				s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
-				return false;
-			} else {			
-				try {
-					// Xray SS 导入逻辑
-					// 拆分 @，判断是否是 base64 userinfo 的格式
-					var parts = url0.split("@");
-					if (parts.length > 1) {
-						// @ 前是 base64(method:password)，后面是 server:port?params
-						var userinfo = b64decsafe(parts[0]);
-						var sepIndex = userinfo.indexOf(":");
-						if (sepIndex > -1) {
-							method = userinfo.slice(0, sepIndex);
-							password = userinfo.slice(sepIndex + 1);  //一些链接用明文uuid做密码
+					var userInfoSplitIndex = userInfo.indexOf(":");
+					if (userInfoSplitIndex < 0) {
+						return { error: "<%:Userinfo format error.%>" };
+					}
+
+						var method = userInfo.substring(0, userInfoSplitIndex);
+						var password = userInfo.substring(userInfoSplitIndex + 1);
+						var serverInfo = parseSSHostPort(serverPart);
+						if (!serverInfo) {
+							return { error: "SS server address format error." };
+						}
+
+					const isURLEncodedPassword = function(pwd) {
+						if (!/%[0-9A-Fa-f]{2}/.test(pwd)) return false;
+						try {
+							const decoded = decodeURIComponent(pwd.replace(/\+/g, "%20"));
+							const reencoded = encodeURIComponent(decoded);
+							return reencoded === pwd;
+						} catch (e) {
+							return false;
 						}
 					}
-					var url = new URL("http://" + url0 + (param ? "#" + encodeURIComponent(param) : ""));
+					if (isURLEncodedPassword(password)) {
+						password = decodeURIComponent(password);
+					}
 
-				} catch(e) {
-					alert(e);
+					var pluginInfo = parseSSPluginInfo();
+					return {
+						method: method,
+						password: password,
+						server: normalizeHost(serverInfo.server),
+						port: serverInfo.port,
+						plugin: pluginInfo.plugin,
+						pluginOpts: pluginInfo.pluginOpts,
+						alias: param != undefined ? decodeURIComponentSafe(param) : ""
+					};
+				}
+
+				function importAsNormalSS(ssNode) {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = has_mihomo === "true" ? "ss" : "ss-rust";
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
+
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = ssNode.server;
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = ssNode.port;
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.password')[0].value = ssNode.password || "";
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.encrypt_method_ss')[0].value = ssNode.method;
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.encrypt_method_ss')[0].dispatchEvent(event);
+
+					if (ssNode.plugin && ssNode.plugin !== "none") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_plugin')[0].checked = true;
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_plugin')[0].dispatchEvent(event);
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.plugin')[0].value = ssNode.plugin;
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.plugin')[0].dispatchEvent(event);
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.plugin_opts')[0].value = ssNode.pluginOpts || "";
+					} else {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_plugin')[0].checked = false;
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_plugin')[0].dispatchEvent(event);
+					}
+
+					if (params.tfo === "1") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].checked = true;
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].dispatchEvent(event);
+					}
+
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = ssNode.alias;
+					s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
+					return true;
+				}
+
+				function importAsXraySS(ssNode) {
+					function setElementValue(name, value) {
+						const element = document.getElementsByName(name)[0];
+						if (element) {
+							if (typeof value === 'boolean') {
+								element.checked = value;
+							} else {
+								element.value = value;
+							}
+						}
+					}
+					function dispatchEventIfExists(name, event) {
+						const element = document.getElementsByName(name)[0];
+						if (element) {
+							element.dispatchEvent(event);
+						}
+					}
+
+					setElementValue('cbid.shadowsocksr.' + sid + '.alias', ssNode.alias);
+					setElementValue('cbid.shadowsocksr.' + sid + '.type', "v2ray");
+					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.type', event);
+					setElementValue('cbid.shadowsocksr.' + sid + '.v2ray_protocol', "shadowsocks");
+					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.v2ray_protocol', event);
+					setElementValue('cbid.shadowsocksr.' + sid + '.server', ssNode.server);
+					setElementValue('cbid.shadowsocksr.' + sid + '.server_port', ssNode.port || "80");
+					setElementValue('cbid.shadowsocksr.' + sid + '.password', ssNode.password || "");
+					setElementValue('cbid.shadowsocksr.' + sid + '.transport',
+						params.type === "http" ? "h2" :
+						(["xhttp", "splithttp"].includes(params.type) ? "xhttp" :
+						(["tcp", "raw"].includes(params.type) ? "raw" :
+						(params.type || "raw")))
+					);
+					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.transport', event);
+					setElementValue('cbid.shadowsocksr.' + sid + '.encrypt_method_ss', ssNode.method || params.encryption || "none");
+					if (params.udp === "1") {
+						setElementValue('cbid.shadowsocksr.' + sid + '.uot', true);
+						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.uot', event);
+					}
+					if (params.fm && params.fm.trim() !== "") {
+						setElementValue('cbid.shadowsocksr.' + sid + '.enable_finalmask', true);
+						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_finalmask', event);
+						setElementValue('cbid.shadowsocksr.' + sid + '.finalmask', params.fm || "");
+					}
+					if (params.tfo === "1") {
+						setElementValue('cbid.shadowsocksr.' + sid + '.fast_open', true);
+						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.fast_open', event);
+					}
+					if ([ "tls", "xtls", "reality" ].includes(params.security)) {
+						setElementValue('cbid.shadowsocksr.' + sid + '.' + params.security, true);
+						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.' + params.security, event);
+
+						if (params.security === "tls") {
+							if (params.ech && params.ech.trim() !== "") {
+								setElementValue('cbid.shadowsocksr.' + sid + '.enable_ech', true);
+								dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_ech', event);
+								setElementValue('cbid.shadowsocksr.' + sid + '.ech_config', params.ech || "");
+							}
+							var allowInsecureValue = params.allowInsecure || params.insecure;
+							if (allowInsecureValue === "1" || allowInsecureValue === "true") {
+								setElementValue('cbid.shadowsocksr.' + sid + '.insecure', true);
+								dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.insecure', event);
+							}
+							if (params.pcs && params.pcs.trim() !== "") {
+								setElementValue('cbid.shadowsocksr.' + sid + '.tls_CertSha', params.pcs);
+							}
+							if (params.vcn && params.vcn.trim() !== "") {
+								setElementValue('cbid.shadowsocksr.' + sid + '.tls_CertByName', params.vcn);
+							}
+						}
+						if (params.security === "reality") {
+							setElementValue('cbid.shadowsocksr.' + sid + '.reality_publickey', params.pbk ? decodeURIComponentSafe(params.pbk) : "");
+							setElementValue('cbid.shadowsocksr.' + sid + '.reality_shortid', params.sid || "");
+							setElementValue('cbid.shadowsocksr.' + sid + '.reality_spiderx', params.spx ? decodeURIComponentSafe(params.spx) : "");
+							if (params.pqv && params.pqv.trim() !== "") {
+								setElementValue('cbid.shadowsocksr.' + sid + '.enable_mldsa65verify', true);
+								dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_mldsa65verify', event);
+								setElementValue('cbid.shadowsocksr.' + sid + '.reality_mldsa65verify', params.pqv || "");
+							}
+						}
+						setElementValue('cbid.shadowsocksr.' + sid + '.tls_flow', params.flow || "none");
+						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.tls_flow', event);
+
+						setElementValue('cbid.shadowsocksr.' + sid + '.tls_alpn', params.alpn || "");
+						setElementValue('cbid.shadowsocksr.' + sid + '.fingerprint', params.fp || "");
+						setElementValue('cbid.shadowsocksr.' + sid + '.tls_host', params.sni || "");
+					}
+					switch (params.type) {
+					case "ws":
+						if (params.security !== "tls") {
+							setElementValue('cbid.shadowsocksr.' + sid + '.ws_host', params.host ? decodeURIComponentSafe(params.host) : "");
+						}
+						setElementValue('cbid.shadowsocksr.' + sid + '.ws_path', params.path ? decodeURIComponentSafe(params.path) : "/");
+						break;
+					case "httpupgrade":
+						if (params.security !== "tls") {
+							setElementValue('cbid.shadowsocksr.' + sid + '.httpupgrade_host', params.host ? decodeURIComponentSafe(params.host) : "");
+						}
+						setElementValue('cbid.shadowsocksr.' + sid + '.httpupgrade_path', params.path ? decodeURIComponentSafe(params.path) : "/");
+						break;
+					case "xhttp":
+					case "splithttp":
+						setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_mode', params.mode || "auto");
+						setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_host', params.host ? decodeURIComponentSafe(params.host) : "");
+						setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_path', params.path ? decodeURIComponentSafe(params.path) : "/");
+						if (params.extra && params.extra.trim() !== "") {
+							setElementValue('cbid.shadowsocksr.' + sid + '.enable_xhttp_extra', true);
+							dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_xhttp_extra', event);
+							setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_extra', params.extra || "");
+						}
+						break;
+					case "kcp":
+						setElementValue('cbid.shadowsocksr.' + sid + '.kcp_guise', params.headerType || "none");
+						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.kcp_guise', event);
+						setElementValue('cbid.shadowsocksr.' + sid + '.kcp_domain', params.host || "");
+						setElementValue('cbid.shadowsocksr.' + sid + '.seed', params.seed || "");
+						break;
+					case "http":
+					case "h2":
+						setElementValue('cbid.shadowsocksr.' + sid + '.h2_host', params.host ? decodeURIComponentSafe(params.host) : "");
+						setElementValue('cbid.shadowsocksr.' + sid + '.h2_path', params.path ? decodeURIComponentSafe(params.path) : "");
+						break;
+					case "quic":
+						setElementValue('cbid.shadowsocksr.' + sid + '.quic_guise', params.headerType || "none");
+						setElementValue('cbid.shadowsocksr.' + sid + '.quic_security', params.quicSecurity || "none");
+						setElementValue('cbid.shadowsocksr.' + sid + '.quic_key', params.key || "");
+						break;
+					case "grpc":
+						setElementValue('cbid.shadowsocksr.' + sid + '.serviceName', params.serviceName || "");
+						setElementValue('cbid.shadowsocksr.' + sid + '.grpc_mode', params.mode || "gun");
+						break;
+					case "tcp":
+					case "raw":
+						setElementValue('cbid.shadowsocksr.' + sid + '.tcp_guise', params.headerType || "none");
+						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.tcp_guise', event);
+						if (params.headerType === "http") {
+							setElementValue('cbid.shadowsocksr.' + sid + '.http_host', params.host ? decodeURIComponentSafe(params.host) : "");
+							setElementValue('cbid.shadowsocksr.' + sid + '.http_path', params.path ? decodeURIComponentSafe(params.path) : "");
+						}
+						break;
+					}
+					s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
+					return true;
+				}
+
+				function preferredSSBackend() {
+					if (has_mihomo === "true") return "ss";
+					if (has_ss_rust === "true") return "ss-rust";
+					if (has_xray === "true") return "v2ray";
+					return null;
+				}
+
+				var ssNode = parseSSNode();
+				if (ssNode.error) {
+					s.innerHTML = "<font style='color:red'>" + ssNode.error + "</font>";
 					return false;
 				}
-				// Check if the elements exist before trying to modify them
-				function setElementValue(name, value) {
-					const element = document.getElementsByName(name)[0];
-					if (element) {
-						if (typeof value === 'boolean') {
-							element.checked = value;
-						} else {
-							element.value = value;
-						}
-					}
-				}
-				function dispatchEventIfExists(name, event) {
-					const element = document.getElementsByName(name)[0];
-					if (element) {
-						element.dispatchEvent(event);
-					}
-				}
-				setElementValue('cbid.shadowsocksr.' + sid + '.alias', url.hash ? decodeURIComponent(url.hash.slice(1)) : "");
-				setElementValue('cbid.shadowsocksr.' + sid + '.type', "v2ray");
-				dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.type', event);
-				setElementValue('cbid.shadowsocksr.' + sid + '.v2ray_protocol', "shadowsocks");
-				dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.v2ray_protocol', event);
-				setElementValue('cbid.shadowsocksr.' + sid + '.server', url.hostname);
-				setElementValue('cbid.shadowsocksr.' + sid + '.server_port', url.port || "80");
-				setElementValue('cbid.shadowsocksr.' + sid + '.password', password || url.username);
-				setElementValue('cbid.shadowsocksr.' + sid + '.transport', 
-					params.type === "http" ? "h2" : 
-					(["xhttp", "splithttp"].includes(params.type) ? "xhttp" :
-					(["tcp", "raw"].includes(params.type) ? "raw" : 
-					(params.type || "raw")))
-				);
-				dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.transport', event);
-				setElementValue('cbid.shadowsocksr.' + sid + '.encrypt_method_ss', method || params.encryption || "none");
-				if ([ "tls", "xtls", "reality" ].includes(params.security)) {
-					setElementValue('cbid.shadowsocksr.' + sid + '.' + params.security, true);
-					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.' + params.security, event);
 
-					if (params.security === "tls") {
-						if (params.ech && params.ech.trim() !== "") {
-							setElementValue('cbid.shadowsocksr.' + sid + '.enable_ech', true); // 设置 enable_ech 为 true
-							dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_ech', event); // 触发事件
-							setElementValue('cbid.shadowsocksr.' + sid + '.ech_config', params.ech || "");
-						}
-						if (params.allowInsecure === "1") {
-							setElementValue('cbid.shadowsocksr.' + sid + '.insecure', true); // 设置 insecure 为 true
-							dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.insecure', event); // 触发事件
-						}
-					}
-					if (params.security === "reality") {
-						setElementValue('cbid.shadowsocksr.' + sid + '.reality_publickey', params.pbk ? decodeURIComponent(params.pbk) : "");
-						setElementValue('cbid.shadowsocksr.' + sid + '.reality_shortid', params.sid || "");
-						setElementValue('cbid.shadowsocksr.' + sid + '.reality_spiderx', params.spx ? decodeURIComponent(params.spx) : "");
-						if (params.pqv && params.pqv.trim() !== "") {
-							setElementValue('cbid.shadowsocksr.' + sid + '.enable_mldsa65verify', true); // 设置 enable_mldsa65verify 为 true
-							dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_mldsa65verify', event); // 触发事件
-							setElementValue('cbid.shadowsocksr.' + sid + '.reality_mldsa65verify', params.pqv || "");
-						}
-					}
-					setElementValue('cbid.shadowsocksr.' + sid + '.tls_flow', params.flow || "none");
-					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.tls_flow', event);
-
-					setElementValue('cbid.shadowsocksr.' + sid + '.tls_alpn', params.alpn || "");
-					setElementValue('cbid.shadowsocksr.' + sid + '.fingerprint', params.fp || "");
-					setElementValue('cbid.shadowsocksr.' + sid + '.tls_host', params.sni || "");
+				let finalSSBackend;
+				const finalV2Ray = (params.security && params.security !== "none") ||   // TLS/XTLS/Reality
+								  (params.type && ["ws", "httpupgrade", "xhttp", "splithttp", "grpc", "quic", "kcp", "http", "h2"].includes(params.type));
+				if (finalV2Ray && hasMihomoOrXray()) {
+					finalSSBackend = "v2ray";
+				} else {
+					finalSSBackend = preferredSSBackend();
 				}
-				switch (params.type) {
-				case "ws":
-					if (params.security !== "tls") {
-						setElementValue('cbid.shadowsocksr.' + sid + '.ws_host', params.host ? decodeURIComponent(params.host) : "");
-					}
-					setElementValue('cbid.shadowsocksr.' + sid + '.ws_path', params.path ? decodeURIComponent(params.path) : "/");
-					break;
-				case "httpupgrade":
-					if (params.security !== "tls") {
-						setElementValue('cbid.shadowsocksr.' + sid + '.httpupgrade_host', params.host ? decodeURIComponent(params.host) : "");
-					}
-					setElementValue('cbid.shadowsocksr.' + sid + '.httpupgrade_path', params.path ? decodeURIComponent(params.path) : "/");
-					break;
-				case "xhttp":
-				case "splithttp":
-					if (params.security !== "tls") {
-						setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_host', params.host ? decodeURIComponent(params.host) : "");
-					}
-					setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_mode', params.mode || "auto");
-					setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_path', params.path ? decodeURIComponent(params.path) : "/");
-					if (params.extra && params.extra.trim() !== "") {
-						setElementValue('cbid.shadowsocksr.' + sid + '.enable_xhttp_extra', true); // 设置 enable_xhttp_extra 为 true
-						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_xhttp_extra', event); // 触发事件
-						setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_extra', params.extra || "");
-					}
-					break;
-				case "kcp":
-					setElementValue('cbid.shadowsocksr.' + sid + '.kcp_guise', params.headerType || "none");
-					setElementValue('cbid.shadowsocksr.' + sid + '.seed', params.seed || "");
-					break;
-				case "http":
-				/* this is non-standard, bullshit */
-				case "h2":
-					setElementValue('cbid.shadowsocksr.' + sid + '.h2_host', params.host ? decodeURIComponent(params.host) : "");
-					setElementValue('cbid.shadowsocksr.' + sid + '.h2_path', params.path ? decodeURIComponent(params.path) : "");
-					break;
-				case "quic":
-					setElementValue('cbid.shadowsocksr.' + sid + '.quic_guise', params.headerType || "none");
-					setElementValue('cbid.shadowsocksr.' + sid + '.quic_security', params.quicSecurity || "none");
-					setElementValue('cbid.shadowsocksr.' + sid + '.quic_key', params.key || "");
-					break;
-				case "grpc":
-					setElementValue('cbid.shadowsocksr.' + sid + '.serviceName', params.serviceName || "");
-					setElementValue('cbid.shadowsocksr.' + sid + '.grpc_mode', params.mode || "gun");
-					break;
-				case "tcp":
-				case "raw":
-					setElementValue('cbid.shadowsocksr.' + sid + '.tcp_guise', params.headerType || "none");
-					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.tcp_guise', event);
-					if (params.headerType === "http") {
-						setElementValue('cbid.shadowsocksr.' + sid + '.http_host', params.host ? decodeURIComponent(params.host) : "");
-						setElementValue('cbid.shadowsocksr.' + sid + '.http_path', params.path ? decodeURIComponent(params.path) : "");
-					}
-					break;
+				if (finalSSBackend === null) {
+					s.innerHTML = "<font style=\'color:red\'><%:No available core (Shadowsocks, Mihomo or Xray) to import this node.%></font>";
+					return false;
 				}
-				s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
+				if (finalSSBackend === "v2ray" && ssNode.plugin && ssNode.plugin !== "none") {
+					s.innerHTML = "<font style='color:red'>V2Ray fallback does not support importing Shadowsocks links with SIP003 plugins.</font>";
+					return false;
+				}
+				if (finalSSBackend === "v2ray") importAsXraySS(ssNode);
+				else importAsNormalSS(ssNode);
 				return false;
-			}
 		case "ssr":
 			var sstr = b64decsafe((ssu[1] || "").replace(/#.*/, "").trim());
 			var ploc = sstr.indexOf("/?");
@@ -480,6 +711,10 @@ function import_ssr_url(btn, urlname, sid) {
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.password')[0].value = b64decsafe(ssm[6]);
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.obfs_param')[0].value = dictvalue(pdict, 'obfsparam');
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.protocol_param')[0].value = dictvalue(pdict, 'protoparam');
+			if (pdict.tfo === "1") {
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].checked = true; // 设置 fast_open 为 true
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].dispatchEvent(event); // 触发事件
+			}
 			var rem = pdict['remarks'];
 			if (typeof (rem) != 'undefined' && rem != '' && rem.length > 0) document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = b64decutf8safe(rem);
 			s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
@@ -493,49 +728,56 @@ function import_ssr_url(btn, urlname, sid) {
 				return false;
 			}
 
-			if (!params.get("type")) {
-				// 普通 Trojan 导入逻辑
+			// 普通 Trojan 导入逻辑
+			function importAsNormalTrojan() {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = "trojan";
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = url.hostname;
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = normalizeHost(url.hostname);
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = url.port || "80";
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.password')[0].value = decodeURIComponent(url.username);
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].checked = true;
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].dispatchEvent(event);
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_host')[0].value = params.get("peer") || params.get("sni");
-				if (params.get("allowInsecure") === "1") {
+
+				var allowInsecureValue = params.get("allowInsecure") || params.get("allowinsecure") || params.get("insecure");
+				if (allowInsecureValue === "1" || allowInsecureValue === "true") {
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked = true; // 设置 insecure 为 true
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
 				}
+
 				if (params.get("tfo") === "1") {
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].checked = true; // 设置 fast_open 为 true
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.fast_open')[0].dispatchEvent(event); // 触发事件
 				}
 
 				s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
-				return false;
-			} else {
-				// Xray Trojan 导入逻辑
+				return true;
+			}
+
+			// Mihomo/Xray Trojan 导入逻辑
+			function importAsV2RayTrojan() {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = url.hash ? decodeURIComponent(url.hash.slice(1)) : "";
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = "v2ray";
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.v2ray_protocol')[0].value = "trojan";
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.v2ray_protocol')[0].dispatchEvent(event);
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = url.hostname;
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = normalizeHost(url.hostname);
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = url.port || "80";
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.password')[0].value = decodeURIComponent(url.username);
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].checked = true;
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].dispatchEvent(event);
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_host')[0].value = params.get("sni");
-				if (params.get("allowInsecure") === "1") {
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked = true; // 设置 insecure 为 true
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
-				}
+
 				if (params.get("ech") && params.get("ech").trim() !== "") {
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_ech')[0].checked = true; // 设置 enable_ech 为 true
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_ech')[0].dispatchEvent(event); // 触发事件
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.ech_config')[0].value = params.get("ech");
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.ech_config')[0].value = params.get("ech") || "";
+				}
+				if (params.get("fm") && params.get("fm").trim() !== "") {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_finalmask')[0].checked = true; // 设置 enable_finalmask 为 true
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_finalmask')[0].dispatchEvent(event); // 触发事件
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.finalmask')[0].value = params.get("fm") || "";
 				}
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.transport')[0].value = 
 					params.get("type") == "http" ? "h2" : 
@@ -546,6 +788,19 @@ function import_ssr_url(btn, urlname, sid) {
 				if (params.get("security") === "tls") {
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_alpn')[0].value = params.get("alpn") || "";
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.fingerprint')[0].value = params.get("fp") || "";
+
+					var allowInsecureValue = params.get("allowInsecure") || params.get("insecure");
+					if (allowInsecureValue === "1" || allowInsecureValue === "true") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked = true; // 设置 insecure 为 true
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
+					}
+
+					if (params.get("pcs") && params.get("pcs").trim() !== "") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_CertSha')[0].value = params.get("pcs");
+					}
+					if (params.get("vcn") && params.get("vcn").trim() !== "") {
+						document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_CertByName')[0].value = params.get("vcn");
+					}
 				}
 				switch (params.get("type")) {
 				case "ws":
@@ -562,8 +817,8 @@ function import_ssr_url(btn, urlname, sid) {
 					break;
 				case "xhttp":
 				case "splithttp":
-					document.getElementsByName('cbid.shadowsocksr.' + sid + '.xhttp_host')[0].value = params.get("host") ? decodeURIComponent(params.get("host")) : "";
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.xhttp_mode')[0].value = params.get("mode") || "auto";
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.xhttp_host')[0].value = params.get("host") ? decodeURIComponent(params.get("host")) : "";
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.xhttp_path')[0].value = params.get("path") ? decodeURIComponent(params.get("path")) : "/";
 					if (params.get("extra") && params.get("extra").trim() !== "") {
 						document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_xhttp_extra')[0].checked = true; // 设置 enable_xhttp_extra 为 true
@@ -573,6 +828,8 @@ function import_ssr_url(btn, urlname, sid) {
 					break;
 				case "kcp":
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.kcp_guise')[0].value = params.get("headerType") || "none";
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.kcp_guise')[0].dispatchEvent(event); // 触发事件
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.kcp_domain')[0].value = params.get("host") || "";
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.seed')[0].value = params.get("seed") || "";
 					break;
 				case "http":
@@ -602,8 +859,16 @@ function import_ssr_url(btn, urlname, sid) {
 				}
 
 				s.innerHTML = "<font style=\'color:green\'><%:Import configuration information successfully.%></font>";
+				return true;
+			}
+
+			// 主逻辑：Trojan 使用 Mihomo/Xray 兼容的 v2ray 节点格式
+			if (!hasMihomoOrXray()) {
+				s.innerHTML = "<font style=\'color:red\'><%:No available core (Mihomo or Xray) to import this node.%></font>";
 				return false;
 			}
+			importAsV2RayTrojan();
+			return false;
 		case "vmess":
 			var sstr = b64DecodeUnicode((ssu[1] || "").replace(/#.*/, "").trim());
 			var ploc = sstr.indexOf("/?");
@@ -663,8 +928,19 @@ function import_ssr_url(btn, urlname, sid) {
 			}
 			if (ssm.net == "kcp") {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.kcp_guise')[0].value = ssm.type;
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.kcp_guise')[0].dispatchEvent(event);
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.kcp_domain')[0].value = ssm.host || "";
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.seed')[0].value = ssm.path || "";
 			}
-			if (ssm.tls == "tls") {
+			if (ssm.fm !== "" && ssm.fm !== undefined) {
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_finalmask')[0].checked = true; // 设置 enable_finalmask 为 true
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_finalmask')[0].dispatchEvent(event); // 触发事件
+				var fmElem = document.getElementsByName('cbid.shadowsocksr.' + sid + '.finalmask')[0];
+				if (fmElem) {
+					fmElem.value = decodeURI(ssm.fm);
+				}
+			}
+			if (ssm.tls == "tls" || ssm.tls == "1") {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].checked = true;
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls')[0].dispatchEvent(event);
 				if (ssm.fp !== "" && ssm.fp !== undefined) {
@@ -681,9 +957,17 @@ function import_ssr_url(btn, urlname, sid) {
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.enable_ech')[0].dispatchEvent(event); // 触发事件
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.ech_config')[0].value = ssm.ech;
 				}
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked =
-					!!(ssm.allowInsecure ?? ssm.allowlnsecure ?? ssm['skip-cert-verify']); // 设置 insecure 为 true
-				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
+				if (ssm.pcs && ssm.pcs.trim() !== "") {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_CertSha')[0].value = ssm.pcs;
+				}
+				if (ssm.vcn && ssm.vcn.trim() !== "") {
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.tls_CertByName')[0].value = ssm.vcn;
+				}
+				var allowInsecureValue = ssm.allowInsecure || ssm.allowlnsecure || ssm.insecure || ssm['skip-cert-verify'];
+				if (allowInsecureValue === "1" || allowInsecureValue === "true") {						
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked = true; // 设置 insecure 为 true
+					document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
+				}
 			}
 			if (ssm.mux !== undefined) {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.mux')[0].checked = true;
@@ -716,7 +1000,7 @@ function import_ssr_url(btn, urlname, sid) {
 					element.dispatchEvent(event);
 				}
 			}
-			var server = url.hostname;
+			var server = normalizeHost(url.hostname);
 			/* 如果带 []，再去掉 [] */
 			if (server[0] === "[" && server[server.length - 1] === "]") {
 				server = server.slice(1, -1);
@@ -739,11 +1023,17 @@ function import_ssr_url(btn, urlname, sid) {
 			setElementValue('cbid.shadowsocksr.' + sid + '.vless_encryption', params.get("encryption") || "none");
 			setElementValue('cbid.shadowsocksr.' + sid + '.tls_flow', params.get("flow") || "none");
 			dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.tls_flow', event);
+			if (params.get("fm") && params.get("fm").trim() !== "") {
+				setElementValue('cbid.shadowsocksr.' + sid + '.enable_finalmask', true); // 设置 enable_finalmask 为 true
+				dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_finalmask', event); // 触发事件
+				setElementValue('cbid.shadowsocksr.' + sid + '.finalmask', params.get("fm") || "");
+			}
 			if ([ "tls", "xtls", "reality" ].includes(params.get("security"))) {
 				setElementValue('cbid.shadowsocksr.' + sid + '.' + params.get("security"), true);
 				dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.' + params.get("security"), event);
 
-				if (params.get("allowInsecure") === "1") {
+				var allowInsecureValue = params.get("allowInsecure") || params.get("insecure");
+				if (allowInsecureValue === "1" || allowInsecureValue === "true") {
 					setElementValue('cbid.shadowsocksr.' + sid + '.insecure', true); // 设置 insecure 为 true
 					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.insecure', event); // 触发事件
 				}
@@ -753,6 +1043,12 @@ function import_ssr_url(btn, urlname, sid) {
 						setElementValue('cbid.shadowsocksr.' + sid + '.enable_ech', true); // 设置 enable_ech 为 true
 						dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_ech', event); // 触发事件
 						setElementValue('cbid.shadowsocksr.' + sid + '.ech_config', params.get("ech") || "");
+					}
+					if (params.get("pcs") && params.get("pcs").trim() !== "") {
+						setElementValue('cbid.shadowsocksr.' + sid + '.tls_CertSha', params.get("pcs"));
+					}
+					if (params.get("vcn") && params.get("vcn").trim() !== "") {
+						setElementValue('cbid.shadowsocksr.' + sid + '.tls_CertByName', params.get("vcn"));
 					}
 				}
 				if (params.get("security") === "reality") {
@@ -785,19 +1081,23 @@ function import_ssr_url(btn, urlname, sid) {
 				break;
 			case "xhttp":
 			case "splithttp":
-				if (params.get("security") !== "tls") {
-					setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_host', params.get("host") ? decodeURIComponent(params.get("host")) : "");
-				}
 				setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_mode', params.get("mode") || "auto");
+				setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_host', params.get("host") ? decodeURIComponent(params.get("host")) : "");
 				setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_path', params.get("path") ? decodeURIComponent(params.get("path")) : "/");
 				if (params.get("extra") && params.get("extra").trim() !== "") {
 					setElementValue('cbid.shadowsocksr.' + sid + '.enable_xhttp_extra', true); // 设置 enable_xhttp_extra 为 true
 					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.enable_xhttp_extra', event); // 触发事件
 					setElementValue('cbid.shadowsocksr.' + sid + '.xhttp_extra', params.get("extra") || "");
 				}
+				if (params.get("tfo") === "1") {
+					setElementValue('cbid.shadowsocksr.' + sid + '.fast_open', true); // 设置 fast_open 为 true
+					dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.fast_open', event); // 触发事件
+				}
 				break;
 			case "kcp":
 				setElementValue('cbid.shadowsocksr.' + sid + '.kcp_guise', params.get("headerType") || "none");
+				dispatchEventIfExists('cbid.shadowsocksr.' + sid + '.kcp_guise', event); 
+				setElementValue('cbid.shadowsocksr.' + sid + '.kcp_domain', params.get("host") || "");
 				setElementValue('cbid.shadowsocksr.' + sid + '.seed', params.get("seed") || "");
 				break;
 			case "http":
@@ -865,7 +1165,7 @@ function import_ssr_url(btn, urlname, sid) {
 
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].value = ssu[0];
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.type')[0].dispatchEvent(event);
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = url.hostname;
+			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server')[0].value = normalizeHost(url.hostname);
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.server_port')[0].value = url.port;
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.tuic_uuid')[0].value = method;
 			document.getElementsByName('cbid.shadowsocksr.' + sid + '.tuic_ip')[0].value = params.ip || "";
@@ -895,9 +1195,13 @@ function import_ssr_url(btn, urlname, sid) {
 					document.getElementsByName('cbid.shadowsocksr.' + sid + '.ipstack_prefer')[0].value = params.ipstack_prefer || "";
 				}
 			}
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked =
-				!!(params.allowInsecure ?? params.allowlnsecure ?? params.insecure); // 设置 insecure 为 true
-			document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
+
+			var allowInsecureValue = params.allowInsecure || params.allowlnsecure || params.insecure;
+			if (allowInsecureValue === "1" || allowInsecureValue === "true") {			
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].checked = true; // 设置 insecure 为 true
+				document.getElementsByName('cbid.shadowsocksr.' + sid + '.insecure')[0].dispatchEvent(event); // 触发事件
+			}
+
 			if (param != undefined) {
 				document.getElementsByName('cbid.shadowsocksr.' + sid + '.alias')[0].value = decodeURIComponent(param);
 			}

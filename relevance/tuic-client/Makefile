@@ -6,16 +6,16 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tuic-client
-PKG_VERSION:=1.6.7
+PKG_VERSION:=2.1.0
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/Itsusinn/tuic/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=72991ce379638445c7f840993f7fafa0f391c7d4169ec51fe25a45cb7754c577
+PKG_HASH:=d2f000280e1bdac313f459a6139049f4290f5027977db4e6b97df6b5dbfa6d4d
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
-PKG_LICENSE:=GPL-3.0-only
+PKG_LICENSE:=GPL-3.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
 PKG_BUILD_DEPENDS:=rust/host
@@ -32,8 +32,8 @@ define Package/tuic-client
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
   TITLE:=TUIC proxy protocol client
-  URL:=https://github.com/EAimTY/tuic
-  DEPENDS:=@(aarch64||arm||mips||mipsel||x86_64||i386||i686||riscv64||loongarch64)
+  URL:=https://github.com/Itsusinn/tuic
+  DEPENDS:=@(aarch64||arm||x86_64||i686||riscv64||loongarch64)
 endef
 
 define Package/tuic-client/description
@@ -42,17 +42,16 @@ endef
 
 define Select/Features
 $(strip \
-  $(if $(findstring x86_64,$(RUSTC_TARGET_ARCH)),--features jemallocator) \
-  $(if $(findstring aarch64,$(RUSTC_TARGET_ARCH)),--features jemallocator) \
   $(if $(or \
-    $(findstring arm,$(RUSTC_TARGET_ARCH)), \
-    $(findstring mips,$(RUSTC_TARGET_ARCH)), \
-    $(findstring mipsel,$(RUSTC_TARGET_ARCH)), \
     $(findstring i686,$(RUSTC_TARGET_ARCH)), \
-    $(findstring i386,$(RUSTC_TARGET_ARCH)), \
+    $(findstring arm,$(RUSTC_TARGET_ARCH)), \
     $(findstring riscv64,$(RUSTC_TARGET_ARCH)), \
     $(findstring loongarch64,$(RUSTC_TARGET_ARCH)) \
   ),--no-default-features --features ring) \
+  $(if $(or \
+    $(findstring x86_64,$(RUSTC_TARGET_ARCH)), \
+    $(findstring aarch64,$(RUSTC_TARGET_ARCH)) \
+  ),--features jemallocator) \
 )
 endef
 
@@ -60,7 +59,7 @@ define Build/Compile
 	( \
 		pushd $(PKG_BUILD_DIR) ; \
 		$(CARGO_PKG_CONFIG_VARS) \
-		cargo build --release \
+		cargo build --locked --release \
 			-p tuic-client \
 			--target $(RUSTC_TARGET_ARCH) \
 			$(call Select/Features) ; \
