@@ -12,22 +12,22 @@ PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
 
 include $(INCLUDE_DIR)/package.mk
 
-GEOIP_VER:=202612030025
+GEOIP_VER:=202612100020
 GEOIP_FILE:=geoip.dat.$(GEOIP_VER)
 define Download/geoip
   URL:=https://github.com/Loyalsoldier/geoip/releases/download/$(GEOIP_VER)/
   URL_FILE:=geoip.dat
   FILE:=$(GEOIP_FILE)
-  HASH:=00e3003d790c8e28cc5a177d296226dc0f630c296382abd00e6222064ecdc5a0
+  HASH:=ac3e7bb90566c300e97c7f24028636391726958ee0d566410d7db27310517f68
 endef
 
-GEOSITE_VER:=202612052203
+GEOSITE_VER:=202612102204
 GEOSITE_FILE:=geosite.dat.$(GEOSITE_VER)
 define Download/geosite
   URL:=https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/$(GEOSITE_VER)/
   URL_FILE:=geosite.dat
   FILE:=$(GEOSITE_FILE)
-  HASH:=e4be235ddc3c87ba8dae362a54dc0c2e6e95ed219387d7563b8140c33f6e1b21
+  HASH:=47af8437698219b249a615e2397a812b7845200a163a24ed866abd6fc264b155
 endef
 
 define Package/v2ray-geodata/template
