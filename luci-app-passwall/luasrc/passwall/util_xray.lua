@@ -10,9 +10,7 @@ local GLOBAL = {
 	VPS_EXCLUDE = {}
 }
 
-local xray_version = api.get_app_version("xray")
-
-local xray_min_version = "26.9.9"
+local xray_min_version = "26.12.22"
 
 local function get_domain_excluded()
 	local path = string.format("/etc/%s/rules/domains_excluded", api.c_config)
@@ -150,6 +148,8 @@ function gen_outbound(flag, node, tag, proxy_table)
 		end
 
 		node.address = (node.address or ""):lower()
+		local node_domains, download_sockopt = {}
+		if api.datatypes.hostname(node.address) and not api.is_ip(node.address) then table.insert(node_domains, node.address) end
 
 		result = {
 			_id = node_id,
@@ -157,13 +157,6 @@ function gen_outbound(flag, node, tag, proxy_table)
 			_flag_proxy_tag = proxy_tag,
 			tag = tag,
 			protocol = node.protocol,
-			-- todo: remove mux
-			mux = (node.protocol ~= "masque" and api.compare_versions(xray_version, "<=", "26.11.9")) and {
-				enabled = (node.mux == "1") and true or false,
-				xudpProxyUDP443 = (node.mux == "1" and node.xudp_proxy_udp443 ~= "") and node.xudp_proxy_udp443 or nil,
-				concurrency = (node.mux == "1" and ((node.mux_concurrency) and tonumber(node.mux_concurrency) or -1)) or nil,
-				xudpConcurrency = (node.mux == "1" and ((node.xudp_concurrency) and tonumber(node.xudp_concurrency) or 8)) or nil
-			} or nil,
 			-- 底层传输配置
 			streamSettings = (node.streamSettings or dialer_proxy_tag or node.protocol == "vmess" or node.protocol == "vless" or node.protocol == "socks" or node.protocol == "shadowsocks" or node.protocol == "trojan" or node.protocol == "hysteria" or node.protocol == "http" or node.protocol == "masque") and {
 				sockopt = {
@@ -278,15 +271,21 @@ function gen_outbound(flag, node, tag, proxy_table)
 						if node.xhttp_extra then
 							local ok, parsed = pcall(jsonc.parse, api.base64Decode(node.xhttp_extra))
 							if ok and type(parsed) == "table" then
-								extra = parsed.extra or parsed
+								extra = parsed.extra or parsed.Extra or parsed
 							end
 						end
-						-- 下载通道不继承上行 sockopt，补齐域名解析策略和防回环标记。
-						if type(extra.downloadSettings) == "table" then
-							local sockopt = extra.downloadSettings.sockopt or {}
-							sockopt.domainStrategy = sockopt.domainStrategy or node.domain_strategy or "UseIP"
-							sockopt.mark = sockopt.mark or 255
-							extra.downloadSettings.sockopt = sockopt
+						local download = extra.downloadSettings or extra.DownloadSettings
+						if type(download) == "table" then
+							local sockopt = download.sockopt or download.Sockopt or {}
+							if not download.Sockopt then download.sockopt = sockopt end
+							if not (sockopt.mark or sockopt.Mark) then sockopt.mark = 255 end
+							local strategy = sockopt.domainStrategy or sockopt.DomainStrategy
+							local address = download.address or download.Address
+							if type(address) == "string" and api.datatypes.hostname(address) and not api.is_ip(address)
+								and (not strategy or (strategy ~= "" and strategy:lower() ~= "asis")) then
+								table.insert(node_domains, address:lower())
+								if not strategy then download_sockopt = sockopt end
+							end
 						end
 						-- 处理 User-Agent
 						if node.user_agent and node.user_agent ~= "" then
@@ -473,9 +472,8 @@ function gen_outbound(flag, node, tag, proxy_table)
 				reserved = (node.protocol == "wireguard" and node.wireguard_reserved) and node.wireguard_reserved or nil,
 				version = (node.protocol == "hysteria") and 2 or nil,
 				level = 0,
-				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess") and api.compare_versions(xray_version, ">", "26.11.9")) and {
+				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess")) and {
 					xudpProxyUDP443 = node.xudp_proxy_udp443 ~= "" and node.xudp_proxy_udp443 or nil,
-					-- Legacy Mux uses negative values to disable the corresponding pool; Multiplex uses 0.
 					maxInnerConns = math.max(0, tonumber(node.mux_concurrency) or 0),
 					xudpMaxInnerConns = math.max(0, tonumber(node.xudp_concurrency) or 8)
 				} or nil
@@ -513,13 +511,8 @@ function gen_outbound(flag, node, tag, proxy_table)
 			end
 		end
 
-		local node_domains = {}
-		for _, address in ipairs({node.address, node.transport == "xhttp" and node.download_address or nil}) do
-			address = address:lower()
-			if api.datatypes.hostname(address) then table.insert(node_domains, address) end
-		end
-		if #node_domains > 0 and node.domain_resolver and (node.domain_resolver_dns or node.domain_resolver_dns_https) then
-			local dns_proto = node.domain_resolver
+		local dns_proto = node.domain_resolver
+		if #node_domains > 0 and dns_proto and dns_proto ~= "" and (node.domain_resolver_dns or node.domain_resolver_dns_https) then
 			local config_address
 			local config_port
 			if dns_proto == "https" then
@@ -542,6 +535,15 @@ function gen_outbound(flag, node, tag, proxy_table)
 				config_address = server_address
 				if dns_proto == "tcp" then
 					config_address = dns_proto .. "://" .. server_address .. ":" .. config_port
+				end
+			end
+			if not config_address or config_address == "" then return result end
+			-- 仅自定义节点 DNS 时，让未指定解析策略的下载通道跟随上行。
+			if download_sockopt then
+				local upload = result.streamSettings.sockopt
+				download_sockopt.domainStrategy = upload.domainStrategy ~= "" and upload.domainStrategy or "UseIP"
+				if upload.happyEyeballs and not (download_sockopt.happyEyeballs or download_sockopt.HappyEyeballs) then
+					download_sockopt.happyEyeballs = api.clone(upload.happyEyeballs)
 				end
 			end
 			local dns_key = dns_proto .. "|" .. config_address .. "|" .. tostring(config_port)
@@ -575,7 +577,8 @@ function gen_config_server(node)
 	local settings = nil
 	local routing = nil
 	local outbounds = {
-		{ protocol = "freedom", tag = "direct", settings = { finalRules = {{ action = "allow" }}}}, { protocol = "blackhole", tag = "blocked" }
+		{ protocol = "freedom", tag = "direct", settings = { firewall = {{ action = "allow" }}}},
+		{ protocol = "freedom", tag = "blocked", settings = { firewall = {{ action = "block", delay = 0, logLevel = "none" }} } }
 	}
 
 	local users = node.users or {}
@@ -744,7 +747,7 @@ function gen_config_server(node)
 					}
 				},
 				settings = {
-					finalRules = {{ action = "allow" }}
+					firewall = {{ action = "allow" }}
 				}
 			}
 			sys.call(string.format("mkdir -p %s && touch %s/%s", api.TMP_IFACE_PATH, api.TMP_IFACE_PATH, node.outbound_node_iface))
@@ -1436,7 +1439,7 @@ function gen_config(var)
 								}
 							},
 							settings = {
-								finalRules = {{ action = "allow" }}
+								firewall = {{ action = "allow" }}
 							}
 						}
 						sys.call(string.format("mkdir -p %s && touch %s/%s", api.TMP_IFACE_PATH, api.TMP_IFACE_PATH, node.iface))
@@ -2159,7 +2162,7 @@ function gen_config(var)
 			protocol = "freedom",
 			tag = "direct",
 			settings = {
-				finalRules = {{ action = "allow" }}
+				firewall = {{ action = "allow" }}
 			},
 			streamSettings = {
 				sockopt = {
@@ -2175,8 +2178,9 @@ function gen_config(var)
 		end
 
 		local blackhole_outbound = {
-			protocol = "blackhole",
-			tag = "blackhole"
+			protocol = "freedom",
+			tag = "blackhole",
+			settings = { firewall = {{ action = "block", delay = 0, logLevel = "none" }} }
 		}
 		if COMMON.default_outbound_tag == "blackhole" then
 			table.insert(outbounds, 1, blackhole_outbound)
@@ -2290,7 +2294,7 @@ function gen_proto_config(var)
 		protocol = "freedom",
 		tag = "direct",
 		settings = {
-			finalRules = {{ action = "allow" }}
+			firewall = {{ action = "allow" }}
 		},
 		streamSettings = {
 			sockopt = {mark = 255}
