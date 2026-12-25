@@ -150,24 +150,22 @@ REDIRECT() {
 }
 
 gen_nft_tables() {
-	if ! nft list table "$NFTABLE_NAME" >/dev/null 2>&1; then
-		nft -f - <<-EOF
-		table $NFTABLE_NAME {
-			chain dstnat {
-				type nat hook prerouting priority dstnat - 1; policy accept;
-			}
-			chain mangle_prerouting {
-				type filter hook prerouting priority mangle - 1; policy accept;
-			}
-			chain mangle_output {
-				type route hook output priority mangle - 1; policy accept;
-			}
-			chain nat_output {
-				type nat hook output priority -1; policy accept;
-			}
+	nft -f - <<-EOF
+	table $NFTABLE_NAME {
+		chain dstnat {
+			type nat hook prerouting priority dstnat - 1; policy accept;
 		}
-		EOF
-	fi
+		chain mangle_prerouting {
+			type filter hook prerouting priority mangle - 1; policy accept;
+		}
+		chain mangle_output {
+			type route hook output priority mangle - 1; policy accept;
+		}
+		chain nat_output {
+			type nat hook output priority -1; policy accept;
+		}
+	}
+	EOF
 }
 
 nft_rule_dual() {
@@ -1027,6 +1025,11 @@ set_tproxy_sysctl() {
 }
 
 add_firewall_rule() {
+	local bypass_node=$(config_n_get @global_other[0] bypass_node 1)
+	# Keep ISP DNS exceptions separate from any cached node addresses.
+	if [ "$bypass_node" = "0" ]; then
+		local NFTSET_VPS=psw_isp_dns NFTSET_VPS6=psw_isp_dns6
+	fi
 	echolog "开始加载 nftables 防火墙规则..."
 	gen_nft_tables
 	add_script_mwan3
@@ -1191,10 +1194,12 @@ add_firewall_rule() {
 	}
 
 	#  过滤所有节点IP
-	filter_vpsip > /dev/null 2>&1 &
-	filter_haproxy > /dev/null 2>&1 &
-	# Prevent some conditions
-	filter_vps_addr $(config_n_get $NODE address) $(config_n_get $NODE download_address) > /dev/null 2>&1 &
+	[ "$bypass_node" != "0" ] && {
+		filter_vpsip > /dev/null 2>&1 &
+		filter_haproxy > /dev/null 2>&1 &
+		# Prevent some conditions
+		filter_vps_addr $(config_n_get $NODE address) $(config_n_get $NODE download_address) > /dev/null 2>&1 &
+	}
 
 	accept_icmp=$(config_n_get @global_forwarding[0] accept_icmp 0)
 	accept_icmpv6=$(config_n_get @global_forwarding[0] accept_icmpv6 0)
@@ -1566,7 +1571,9 @@ add_firewall_rule() {
 		done
 	}
 
-	filter_direct_node_list > /dev/null 2>&1 &
+	if [ "$bypass_node" != "0" ]; then
+		filter_direct_node_list > /dev/null 2>&1 &
+	fi
 
 	nft "insert rule $NFTABLE_NAME mangle_output meta skgid $DIRECT_GID counter return comment \"PSW_DIRECT\""
 	nft "insert rule $NFTABLE_NAME nat_output meta skgid $DIRECT_GID counter return comment \"PSW_DIRECT\""
@@ -1588,7 +1595,7 @@ delete_nftables_batch() {
 	local sets="$NFTSET_LOCAL $NFTSET_LOCAL6"
 	sets="$sets $NFTSET_WAN $NFTSET_WAN6"
 	sets="$sets $NFTSET_LAN $NFTSET_LAN6"
-	sets="$sets $NFTSET_VPS $NFTSET_VPS6"
+	sets="$sets $NFTSET_VPS $NFTSET_VPS6 psw_isp_dns psw_isp_dns6"
 	#sets="$sets $NFTSET_SHUNT $NFTSET_SHUNT6"
 	sets="$sets $NFTSET_SHUNT_STATIC $NFTSET_SHUNT6_STATIC"
 	#sets="$sets $NFTSET_GFW $NFTSET_GFW6"
@@ -1712,7 +1719,8 @@ arg1=$1
 shift
 case $arg1 in
 filter_direct_node_list)
-	filter_direct_node_list
+	[ -z "$(command -v config_n_get)" ] && . "$UTILS_PATH"
+	[ "$(config_n_get @global_other[0] bypass_node 1)" = "0" ] || filter_direct_node_list
 	;;
 mwan3_start)
 	mwan3_start
