@@ -11,16 +11,16 @@ PKG_RELEASE:=1
 
 PKG_SOURCE_VERSION:=2cfe33407d6effb547759c97b775940f0407ff96
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_SOURCE_VERSION).tar.gz
-PKG_SOURCE_URL:=https://codeload.github.com/pymumu/smartdns/tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/smartdns/smartdns/tar.gz
 PKG_SOURCE_URL_FILE:=$(PKG_SOURCE_VERSION)
 PKG_HASH:=5916b9c28a3e59bfcdbd71f798bda531234313bae3cb65fa05e59b26dbc2335d
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_SOURCE_VERSION)
 
-SMARTDNS_WEBUI_SOURCE_VERSION:=aff26435ba4532a59e3daf0702c8b470330f4e2f
+SMARTDNS_WEBUI_SOURCE_VERSION:=67605469753e20aec4aab355e69e8b8d9398c9b9
 SMARTDNS_WEBUI_SOURCE:=$(PKG_NAME)-webui-$(SMARTDNS_WEBUI_SOURCE_VERSION).tar.gz
-SMARTDNS_WEBUI_SOURCE_URL:=https://codeload.github.com/pymumu/smartdns-webui/tar.gz
+SMARTDNS_WEBUI_SOURCE_URL:=https://codeload.github.com/smartdns/smartdns-webui/tar.gz
 SMARTDNS_WEBUI_SOURCE_URL_FILE:=$(SMARTDNS_WEBUI_SOURCE_VERSION)
-SMARTDNS_WEBUI_HASH:=f530c18608f498ef8c161032945a1df3b9e038df21035bad3440daf7787663e4
+SMARTDNS_WEBUI_HASH:=53b822ed28182bcbd95fd287087d7309d7866439574648cffd2c844152ed2ca7
 
 PKG_MAINTAINER:=Nick Peng <pymumu@gmail.com>
 PKG_LICENSE:=GPL-3.0-or-later
@@ -47,7 +47,7 @@ define Package/smartdns/default
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=IP Addresses and Names
-  URL:=https://www.github.com/pymumu/smartdns/
+  URL:=https://www.github.com/smartdns/smartdns/
 endef
 
 define Package/smartdns
