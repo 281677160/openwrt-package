@@ -96,7 +96,7 @@ case "$pid" in
 esac
 
 # BusyBox nslookup emits Server: on receipt of a reply, including SERVFAIL and NXDOMAIN.
-nslookup -type=soa -timeout=2 -retry=1 local "127.0.0.1:$port" 2>&1 | grep -q '^Server:' && report working
+busybox nslookup -type=soa -timeout=2 -retry=1 local "127.0.0.1:$port" 2>&1 | grep -q '^Server:' && report working
 
 [ "$(get bind_device)" != "1" ] || report unchecked
 

@@ -1,945 +1,1540 @@
+#
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2023-03-15 14:40+0000\n"
-"Last-Translator: Hulen <shift0106@gmail.com>\n"
-"Language-Team: Chinese (Traditional) <https://hosted.weblate.org/projects/"
-"openwrt/luciapplicationssmartdns/zh_Hant/>\n"
+"Project-Id-Version: luci-app-smartdns\n"
+"POT-Creation-Date: 2025-11-13 01:05+0000\n"
+"PO-Revision-Date: \n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
 "Language: zh_Hant\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 4.16.2-dev\n"
+"X-Generator: Poedit 2.2\n"
+"X-Poedit-Basepath: ../../htdocs/luci-static/resources/view/smartdns\n"
+"X-Poedit-SearchPath-0: .\n"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:792
-msgid "Additional Args for upstream dns servers"
-msgstr "額外的上游 DNS 伺服器參數"
+#: log.js:80
+msgid "Loading..."
+msgstr "載入中…"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:886
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1090
-msgid ""
-"Additional Flags for rules, read help on domain-rule for more information."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:885
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1089
-msgid "Additional Rule Flag"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:346
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:479
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:791
-msgid "Additional Server Args"
-msgstr "額外的伺服器參數"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:347
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:480
-msgid ""
-"Additional server args, refer to the help description of the bind option."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:132
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:639
-msgid "Advanced Settings"
-msgstr "進階設定"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:253
-msgid ""
-"Attempts to serve old responses from cache with a TTL of 0 in the response "
-"without waiting for the actual resolution to finish."
-msgstr "查詢性能優化，有請求時嘗試回應 TTL 為 0 的過期記錄，以避免查詢等待。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:161
-msgid "Automatically Set Dnsmasq"
-msgstr "自動設置 Dnsmasq"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:161
-msgid "Automatically set as upstream of dnsmasq when port changes."
-msgstr "通訊埠更改時自動設為 dnsmasq 的上游。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:229
-msgid "Bind Device"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:234
-msgid "Bind Device Name"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:998
-msgid "Block domain"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:998
-msgid "Block domain."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:262
-msgid "Cache Persist"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:258
-msgid "Cache Size"
-msgstr "緩存大小"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:121
+#: log.js:82 smartdns.js:1245
 msgid "Collecting data ..."
-msgstr "正在收集數據..."
+msgstr "正在收集資料…"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1100
+#: log.js:92
+msgid "Clear Logs..."
+msgstr "清除記錄…"
+
+#: log.js:95
+msgid "Logs cleared successfully!"
+msgstr "記錄清除成功！"
+
+#: log.js:98 log.js:108 log.js:112
+msgid "Clear Logs"
+msgstr "清除記錄"
+
+#: log.js:101 log.js:119
+msgid "Log is clean."
+msgstr "記錄已清除。"
+
+#: log.js:105
+msgid "Failed to clear log."
+msgstr "清除記錄失敗。"
+
+#: log.js:127
+msgid "Log file does not exist."
+msgstr "記錄檔不存在。"
+
+#: log.js:129
+#, javascript-format
+msgid "Unknown error: %s"
+msgstr "未知錯誤：%s"
+
+#: log.js:142
+msgid "Back SmartDNS"
+msgstr "返回 SmartDNS"
+
+#: log.js:151
+#, javascript-format
+msgid "Refresh every %s seconds."
+msgstr "每 %s 秒重新整理。"
+
+#: smartdns.js:81
+msgid "Working"
+msgstr "運作正常"
+
+#: smartdns.js:81
+#, javascript-format
+msgid "Port %s answers"
+msgstr "連接埠 %s 回應正常"
+
+#: smartdns.js:82
+msgid "Starting"
+msgstr "正在啟動"
+
+#: smartdns.js:82
+msgid "SmartDNS is running and has not answered yet."
+msgstr "SmartDNS 已啟動，尚未回應。"
+
+#: smartdns.js:83
+msgid "dnsmasq has taken over"
+msgstr "dnsmasq 已接管"
+
+#: smartdns.js:84
 msgid ""
-"Configure IP blacklists that will be filtered from the results of specific "
-"DNS server."
-msgstr "配置需要从指定域名伺服器結果過濾的 IP 黑名單。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:929
-msgid "Configure block domain list."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:950
-msgid "Configure domain rule list."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:900
-msgid "Configure forwarding domain name list."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:137
-msgid "Custom Settings"
-msgstr "自定義設置"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:805
-msgid "DNS Block Setting"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:804
-msgid "DNS Forwarding Setting"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:648
-msgid "DNS Server Name"
-msgstr "DNS 伺服器名稱"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:675
-msgid "DNS Server group"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:813
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:967
-msgid "DNS Server group belongs to, such as office, home."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:651
-msgid "DNS Server ip"
-msgstr "DNS 伺服器 IP"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:656
-msgid "DNS Server port"
-msgstr "DNS 伺服器通訊埠"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:665
-msgid "DNS Server type"
-msgstr "協議類型"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:258
-msgid "DNS domain result cache size"
-msgstr "緩存 DNS 的結果，緩存大小，配置零則不緩存"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:487
-msgid "DNS64"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:134
-msgid "DNS64 Server Settings"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:560
-msgid "Description"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:76
-msgid "Dnsmasq Forwarded To Smartdns Failure"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:719
-msgid "Do not check certificate."
-msgstr "不校驗憑證的合法性。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:397
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:838
-msgid "Do not check speed."
-msgstr "禁用測速。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:807
-msgid "Domain Address"
-msgstr "域名位址"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:900
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:929
-msgid "Domain List"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:891
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:921
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:991
-msgid "Domain List File"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:806
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:949
-msgid "Domain Rule List"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:965
-msgid "Domain Rule Name"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:800
-msgid "Domain Rules"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:800
-msgid "Domain Rules Settings"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:324
-msgid "Domain TTL"
-msgstr "域名 TTL"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:336
-msgid "Domain TTL Max"
-msgstr "域名 TTL 最大值"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:328
-msgid "Domain TTL Min"
-msgstr "域名 TTL 最小值"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:246
-msgid "Domain prefetch"
-msgstr "域名預加載"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1159
-msgid "Donate"
-msgstr "捐贈"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1158
-msgid "Donate to smartdns"
-msgstr "捐贈 smartdns 項目"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:526
-msgid "Download Files"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:135
-msgid "Download Files Setting"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:135
-msgid ""
-"Download domain list files for domain-rule and include config files, please "
-"refresh the page after download to take effect."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:240
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1007
-msgid "Dual-stack IP Selection"
-msgstr "雙棧 IP 優選"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:142
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:371
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:642
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:959
-msgid "Enable"
-msgstr "启用"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:495
-msgid "Enable Auto Update"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:241
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1008
-msgid "Enable IP selection between IPv4 and IPv6"
-msgstr "启用 IPv4 和 IPv6 間的 IP 優選策略"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:224
-msgid "Enable IPv6 DNS Server"
-msgstr "启用 IPv6 伺服器"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:219
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:384
-msgid "Enable TCP DNS Server"
-msgstr "启用 TCP 伺服器"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:495
-msgid "Enable daily auto update."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:247
-msgid "Enable domain prefetch, accelerate domain response speed."
-msgstr "启用域名預加載，加速域名響應速度。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:372
-msgid "Enable or disable second DNS server."
-msgstr "是否启用第二 DNS 伺服器。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:142
-msgid "Enable or disable smartdns server"
-msgstr "启用或禁用 SmartDNS 服務"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:694
-msgid "Exclude DNS Server from default group."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:694
-msgid "Exclude Default Group"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:215
-msgid "Fastest IP"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:216
-msgid "Fastest Response"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:535
-msgid "File Name"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:554
-msgid "File Type"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:702
-msgid "Filtering IP with blacklist"
-msgstr "使用 IP 黑名單過濾"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:214
-msgid "First Ping"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:272
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:436
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:842
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1056
-msgid "Force AAAA SOA"
-msgstr "停用 IPv6 位址解析"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:272
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:436
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:842
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1056
-msgid "Force AAAA SOA."
-msgstr "停用 IPv6 位址解析。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:277
-msgid "Force HTTPS SOA"
-msgstr "停用 HTTPS 位址解析"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:277
-msgid "Force HTTPS SOA."
-msgstr "停用 HTTPS 位址解析。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:128
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:131
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:638
-msgid "General Settings"
-msgstr "常規設置"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:599
-msgid "Generate Coredump"
-msgstr "生成 coredump"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:600
-msgid ""
-"Generate Coredump file when smartdns crash, coredump file is located at /tmp/"
-"smartdns.xxx.core."
-msgstr ""
-"當 smartdns 異常時生成 coredump 文檔，coredump 文檔在 /tmp/smartdns.xxx.core."
-
-#: applications/luci-app-smartdns/root/usr/share/rpcd/acl.d/luci-app-smartdns.json:3
-msgid "Grant access to LuCI app smartdns"
-msgstr "授予訪問 LuCI 應用 smartdns 的權限"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:737
-msgid "HTTP Host"
-msgstr "HTTP 主機"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:808
-msgid "IP Blacklist"
-msgstr "IP 黑名單"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:701
-msgid "IP Blacklist Filtering"
-msgstr "IP 黑名單過濾"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:224
-msgid "IPv6 Server"
-msgstr "IPv6 伺服器"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:440
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:846
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1062
-msgid "IPset Name"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:440
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:846
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1062
-msgid "IPset name."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1138
-msgid "If you like this software, please buy me a cup of coffee."
-msgstr "如果本软件对你有帮助，请给作者加个蛋。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:353
-msgid "Include Config Files<br>/etc/smartdns/conf.d"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:354
-msgid ""
-"Include other config files from /etc/smartdns/conf.d or custom path, can be "
-"downloaded from the download page."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:283
-msgid "Ipset name, Add domain result to ipset when speed check fails."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:527
-msgid "List of files to download."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:229
-msgid "Listen only on the specified interfaces."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:153
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:377
-msgid "Local Port"
-msgstr "本地通訊埠"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:624
-msgid "Log File"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:608
-msgid "Log Level"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:620
-msgid "Log Number"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:604
-msgid "Log Size"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:757
-msgid "Marking Packets"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:337
-msgid "Maximum TTL for all domain result."
-msgstr "所有域名的最大 TTL 值。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:329
-msgid "Minimum TTL for all domain result."
-msgstr "所有域名的最小 TTL 值。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:459
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:865
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1068
-msgid "NFTset Name"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:316
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:471
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:877
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1081
-msgid "NFTset name format error, format: [#[4|6]:[family#table#set]]"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:459
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:865
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1068
-msgid "NFTset name, format: [#[4|6]:[family#table#set]]"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:66
-msgid "NOT RUNNING"
-msgstr "未運行"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:234
-msgid "Name of device name listen on."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:304
-msgid ""
-"Nftset name, Add domain result to nftset when speed check fails, format: "
-"[#[4|6]:[family#table#set]]"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1014
-msgid "No"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:282
-msgid "No Speed IPset Name"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:303
-msgid "No Speed NFTset Name"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:718
-msgid "No check certificate"
-msgstr "停用憑證校驗"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:177
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1000
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1025
-msgid "None"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:784
-msgid "Only socks5 proxy support udp server."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:780
-msgid "Please set proxy server first."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:567
-msgid "Proxy Server"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:136
-msgid "Proxy Server Settings"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:567
-msgid "Proxy Server URL, format: [socks5|http]://user:pass@ip:port."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:575
-msgid ""
-"Proxy server URL format error, format: [socks5|http]://user:pass@ip:port."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:390
-msgid "Query DNS through specific dns server group, such as office, home."
-msgstr "使用指定伺服器組查詢，比如office, home。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:64
-msgid "RUNNING"
-msgstr "運行中"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:341
-msgid "Reply Domain TTL Max"
-msgstr "回應的域名 TTL 最大值"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:342
-msgid "Reply maximum TTL for all domain result."
-msgstr "設置返回给用戶端的域名 TTL 最大值。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1150
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1151
-msgid "Report bugs"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:267
-msgid "Resolve Local Hostnames"
-msgstr "解析本地主機名"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:267
-msgid "Resolve local hostnames by reading Dnsmasq lease file."
-msgstr "讀取 Dnsmasq 的租約文檔解析本地主機名。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:209
-msgid "Response Mode"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1174
-msgid "Restart"
-msgstr "重啟"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1165
-msgid "Restart Service"
-msgstr "重啟服務"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:133
-msgid "Second Server Settings"
-msgstr "第二 DNS 伺服器"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:252
-msgid "Serve expired"
-msgstr "緩存過期服務"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:389
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:675
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:813
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:967
-msgid "Server Group"
-msgstr "伺服器組"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:833
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:987
-msgid "Server Group %s not exists"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:147
-msgid "Server Name"
-msgstr "伺服器名稱"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:807
-msgid "Set Specific domain ip address."
-msgstr "設置指定域名的 IP 位址。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:806
-msgid "Set Specific domain rule list."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:808
-msgid "Set Specific ip blacklist."
-msgstr "設置指定的 IP 黑名單列表。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:709
-msgid "Set TLS hostname to verify."
-msgstr "設置校驗 TLS 主機名。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:758
-msgid "Set mark on packets."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:738
-msgid ""
-"Set the HTTP host used for the query. Use this parameter when the host of "
-"the URL address is an IP address."
-msgstr ""
-"設置查詢時使用的 HTTP 主機，當 URL 位址的 host 是 IP 位址時，使用此參數。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:728
-msgid "Sets the server name indication for query. '-' for disable SNI name."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:128
-msgid "Settings"
-msgstr "設置"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:402
-msgid "Skip Address Rules"
-msgstr "跳過 address 规則"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:431
-msgid "Skip Cache"
-msgstr "跳過 cache"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:431
-msgid "Skip Cache."
-msgstr "跳過 cache。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:425
-msgid "Skip Dualstack Selection"
-msgstr "跳過双栈優選"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:426
-msgid "Skip Dualstack Selection."
-msgstr "跳過双栈優選。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:414
-msgid "Skip Ipset Rule"
-msgstr "跳過 ipset 规則"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:408
-msgid "Skip Nameserver Rule"
-msgstr "跳過 Nameserver 规則"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:420
-msgid "Skip SOA Address Rule"
-msgstr "跳過 address SOA(#) 规則"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:421
-msgid "Skip SOA address rules."
-msgstr "跳過 address SOA(#) 规則。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:396
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:837
-msgid "Skip Speed Check"
-msgstr "跳過測速"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:403
-msgid "Skip address rules."
-msgstr "跳過 address 规則。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:415
-msgid "Skip ipset rules."
-msgstr "跳過 ipset 规則。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:409
-msgid "Skip nameserver rules."
-msgstr "跳過 Nameserver 规則。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:95
-#: applications/luci-app-smartdns/root/usr/share/luci/menu.d/luci-app-smartdns.json:3
-msgid "SmartDNS"
-msgstr "SmartDNS"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:96
-msgid "SmartDNS Server"
-msgstr "SmartDNS 伺服器"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:97
-msgid ""
-"SmartDNS is a local high-performance DNS server, supports finding fastest "
-"IP, supports ad filtering, and supports avoiding DNS poisoning."
-msgstr "SmartDNS 是一个本地高性能 DNS 伺服器，支持返回最快 IP，支持廣告過濾。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1142
-msgid "SmartDNS official website"
-msgstr "SmartDNS 官方網站"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:377
-msgid "Smartdns local server port"
-msgstr "SmartDNS 本地服務通訊埠"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:154
-msgid ""
-"Smartdns local server port, smartdns will be automatically set as main dns "
-"when the port is 53."
-msgstr ""
-"SmartDNS 本地服務通訊埠，當通訊埠号設置為 53 時，smartdns 将会自動配置為主 "
-"dns。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:210
-msgid ""
-"Smartdns response mode, First Ping: return the first ping IP, Fastest IP: "
-"return the fastest IP, Fastest Response: return the fastest DNS response."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:147
-msgid "Smartdns server name"
-msgstr "SmartDNS 的伺服器名稱，默认為 smartdns，留空為主機名"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:169
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1016
-msgid "Smartdns speed check mode."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1119
-msgid ""
-"Specify an IP address to return for any host in the given domains, Queries "
-"in the domains are never forwarded and always replied to with the specified "
-"IP address which may be IPv4 or IPv6."
-msgstr ""
-"配置特定域名返回特定的 IP 位址，域名查詢将不到上游伺服器請求，直接返回配置的 "
-"IP位址，可用于廣告屏蔽。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:169
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1016
-msgid "Speed Check Mode"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:202
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1050
-msgid "Speed check mode is invalid."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:219
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:384
-msgid "TCP Server"
-msgstr "TCP 伺服器"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:196
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1044
+"SmartDNS stopped answering, dnsmasq serves DNS again. SmartDNS is started "
+"again automatically."
+msgstr "SmartDNS 無回應，已由 dnsmasq 重新提供 DNS 服務。SmartDNS 會自動重新啟動。"
+
+#: smartdns.js:85
+msgid "Not answering"
+msgstr "未回應"
+
+#: smartdns.js:86
+msgid "Please check the system logs and check if the configuration is valid."
+msgstr "請查看系統記錄，並檢查設定是否有效。"
+
+#: smartdns.js:87
+msgid "Running"
+msgstr "執行中"
+
+#: smartdns.js:87
+msgid "Bound to a device, the answer cannot be checked from here."
+msgstr "已繫結到裝置，無法在此檢測回應。"
+
+#: smartdns.js:88 smartdns.js:104
+msgid "Disabled"
+msgstr "未啟用"
+
+#: smartdns.js:92
+msgid "Download failed"
+msgstr "下載失敗"
+
+#: smartdns.js:93
+msgid "An HTML page instead of a list"
+msgstr "得到的是網頁而不是清單"
+
+#: smartdns.js:94
+msgid "No domains in the file"
+msgstr "檔案中沒有網域"
+
+#: smartdns.js:95
+msgid "The address is not http or https"
+msgstr "網址不是 http 或 https"
+
+#: smartdns.js:106
+msgid "Not downloaded yet"
+msgstr "尚未下載"
+
+#: smartdns.js:109
+msgid "OK"
+msgstr "正常"
+
+#: smartdns.js:111
+msgid "(the old list is kept)"
+msgstr "（仍使用舊清單）"
+
+#: smartdns.js:146
 msgid "TCP port is empty"
-msgstr ""
+msgstr "TCP 連接埠為空"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:708
-msgid "TLS Hostname Verify"
-msgstr "校驗 TLS 主機名"
+#: smartdns.js:151
+msgid "Speed check mode is invalid."
+msgstr "測速模式無效。"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:727
-msgid "TLS SNI name"
-msgstr "TLS SNI 名稱"
+#: smartdns.js:166
+msgid "ipset name format error, format: [#[4|6]:]ipsetname"
+msgstr "IPset 名稱格式錯誤，格式：[#[4|6]:]ipsetname"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:746
-msgid "TLS SPKI Pinning"
-msgstr "TLS SPKI 指紋"
+#: smartdns.js:168
+msgid "NFTset name format error, format: [#[4|6]:[family#table#set]]"
+msgstr "NFTset 名稱格式錯誤，格式：[#[4|6]:[family#table#set]]"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:324
-msgid "TTL for all domain result."
-msgstr "設置所有域名的 TTL 值。"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1137
-msgid "Technical Support"
-msgstr "技術支持"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:539
-msgid "URL"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:548
+#: smartdns.js:171 smartdns.js:1716
 msgid "URL format error, format: http:// or https://"
-msgstr ""
+msgstr "URL 格式錯誤，格式：http:// 或 https://"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:523
-msgid "Update"
-msgstr ""
+#: smartdns.js:178
+#, javascript-format
+msgid "Server Group %s does not exist"
+msgstr "伺服器群組 %s 不存在"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:514
-msgid "Update Files"
-msgstr ""
+#: smartdns.js:203
+msgid "Speed Check Mode"
+msgstr "測速模式"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:500
-msgid "Upload Config File"
-msgstr ""
+#: smartdns.js:203
+msgid "SmartDNS speed check mode."
+msgstr "SmartDNS 測速模式。"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:507
-msgid "Upload Domain List File"
-msgstr ""
+#: smartdns.js:211 smartdns.js:1110
+msgid "None"
+msgstr "無"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:508
-msgid "Upload domain list file to /etc/smartdns/domain-set"
-msgstr ""
+#: smartdns.js:217 smartdns.js:1127
+msgid "IPset Name"
+msgstr "IPset 名稱"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:892
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:992
+#: smartdns.js:217 smartdns.js:1127
+msgid "IPset name."
+msgstr "IPset 名稱。"
+
+#: smartdns.js:219 smartdns.js:1131
+msgid "NFTset Name"
+msgstr "NFTset 名稱"
+
+#: smartdns.js:219 smartdns.js:1131
+msgid "NFTset name, format: [#[4|6]:[family#table#set]]"
+msgstr "NFTset 名稱，格式：[#[4|6]:[family#table#set]]"
+
+#: smartdns.js:232 smartdns.js:799 smartdns.js:1386
+msgid "Dual-stack IP Selection"
+msgstr "雙堆疊 IP 優選"
+
+#: smartdns.js:233 smartdns.js:800 smartdns.js:1387
+msgid "Select the faster one of IPv4 and IPv6."
+msgstr "啟用 IPv4 和 IPv6 間的 IP 優選策略。"
+
+#: smartdns.js:234 smartdns.js:372 smartdns.js:383 smartdns.js:387
+#: smartdns.js:723 smartdns.js:739 smartdns.js:751 smartdns.js:1103
+#: smartdns.js:1124 smartdns.js:1369 smartdns.js:1379 smartdns.js:1499
+#: smartdns.js:1535 smartdns.js:1752 smartdns.js:1753 smartdns.js:1770
+#: smartdns.js:1775 smartdns.js:1797 smartdns.js:1802
+msgid "Default"
+msgstr "預設"
+
+#: smartdns.js:235 smartdns.js:802 smartdns.js:1054
+msgid "Yes"
+msgstr "是"
+
+#: smartdns.js:236 smartdns.js:803 smartdns.js:1054
+msgid "No"
+msgstr "否"
+
+#: smartdns.js:241
+msgid "Include Config Files"
+msgstr "包含設定檔"
+
+#: smartdns.js:242
 msgid ""
-"Upload domain list file, or configure auto download from Download File "
-"Setting page."
-msgstr ""
+"Include other config files from /etc/smartdns/conf.d or custom path, they "
+"can be downloaded automatically on the Files and Proxy page."
+msgstr "包含設定檔，路徑為 /etc/smartdns/conf.d，或自訂設定檔路徑，可以在「檔案與代理」頁面設定自動下載。"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:921
-msgid "Upload domain list file."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:501
-msgid "Upload smartdns config file to /etc/smartdns/conf.d"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:631
+#: smartdns.js:337 smartdns.js:916 smartdns.js:925 smartdns.js:1309
 msgid "Upstream Servers"
 msgstr "上游伺服器"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:632
-msgid ""
-"Upstream Servers, support UDP, TCP protocol. Please configure multiple DNS "
-"servers, including multiple foreign DNS servers."
-msgstr ""
-"上游 DNS 伺服器，支持 UDP，TCP 協議。请配置多个上游 DNS 伺服器，包括多个国内"
-"外伺服器。"
+#: smartdns.js:340 smartdns.js:1268
+msgid "General Settings"
+msgstr "一般設定"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:765
-msgid "Use Proxy"
-msgstr ""
+#: smartdns.js:341 smartdns.js:1273
+msgid "Advanced Settings"
+msgstr "進階設定"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:766
-msgid "Use proxy to connect to upstream DNS server."
-msgstr ""
+#: smartdns.js:344 smartdns.js:817 smartdns.js:898 smartdns.js:905
+#: smartdns.js:976 smartdns.js:1079 smartdns.js:1147 smartdns.js:1278
+#: smartdns.js:1514
+msgid "Enable"
+msgstr "啟用"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:747
-msgid ""
-"Used to verify the validity of the TLS server, The value is Base64 encoded "
-"SPKI fingerprint, leaving blank to indicate that the validity of TLS is not "
-"verified."
-msgstr ""
-"用于校驗 TLS 伺服器的有效性，數值為 Base64 編碼的 SPKI 指紋，留空表示不驗證 "
-"TLS 的合法性。"
+#: smartdns.js:350 smartdns.js:818 smartdns.js:912 smartdns.js:981
+msgid "Name"
+msgstr "名稱"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:262
-msgid "Write cache to disk on exit and load on startup."
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1013
-msgid "Yes"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:172
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:213
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:611
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1012
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1020
-msgid "default"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:555
-msgid "domain list (/etc/smartdns/domain-set)"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:670
-msgid "https"
-msgstr "https"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:651
-msgid "ip"
-msgstr "ip"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:295
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:452
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:858
-msgid "ipset name format error, format: [#[4|6]:]ipsetname"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:1143
-msgid "open website"
-msgstr "打开網站"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:656
-msgid "port"
-msgstr "通訊埠"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:556
-msgid "smartdns config (/etc/smartdns/conf.d)"
-msgstr ""
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:585
-msgid "smartdns custom settings"
-msgstr "smartdns 自定義設置，具體配置參數參考指導"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:668
-msgid "tcp"
-msgstr "tcp"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:669
-msgid "tls"
-msgstr "tls"
-
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:554
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:665
-msgid "type"
+#: smartdns.js:353
+msgid "Type"
 msgstr "類型"
 
-#: applications/luci-app-smartdns/htdocs/luci-static/resources/view/smartdns/smartdns.js:667
-msgid "udp"
-msgstr "udp"
+#: smartdns.js:354
+msgid "UDP"
+msgstr "UDP"
 
-#~ msgid ""
-#~ "DNS Server group belongs to, used with nameserver, such as office, home."
-#~ msgstr "DNS 伺服器所屬組， 配合 nameserver 使用，例如：office，home。"
+#: smartdns.js:355
+msgid "TCP"
+msgstr "TCP"
 
-#~ msgid "Dnsmasq Forwared To Smartdns Failure"
-#~ msgstr "重定向 dnsmasq 到 smartdns 失敗"
+#: smartdns.js:356
+msgid "DoT"
+msgstr "DoT"
 
-#~ msgid "Sets the server name indication for query."
-#~ msgstr "設置查詢時使用的伺服器 SNI 名稱。"
+#: smartdns.js:357
+msgid "DoH"
+msgstr "DoH"
 
-#~ msgid "IPv4 53 Port Redirect Failure"
-#~ msgstr "IPv4 53 通訊埠重定向失敗"
+#: smartdns.js:358
+msgid "DoQ"
+msgstr "DoQ"
 
-#~ msgid "IPv6 53 Port Redirect Failure"
-#~ msgstr "IPv6 53 通訊埠重定向失敗"
+#: smartdns.js:359
+msgid "DoH3"
+msgstr "DoH3"
 
-#~ msgid "Redirect"
-#~ msgstr "重定向"
+#: smartdns.js:366
+msgid "Address"
+msgstr "位址"
 
-#~ msgid "Redirect 53 port to SmartDNS"
-#~ msgstr "重定向 53 通訊埠到 SmartDNS"
+#: smartdns.js:371
+msgid "Port"
+msgstr "連接埠"
 
-#~ msgid "Run as dnsmasq upstream server"
-#~ msgstr "作為 dnsmasq 的上游伺服器"
+#: smartdns.js:382 smartdns.js:749 smartdns.js:1102 smartdns.js:1532
+msgid "Server Group"
+msgstr "伺服器群組"
 
-#~ msgid "SmartDNS redirect mode"
-#~ msgstr "SmartDNS 重定向模式"
+#: smartdns.js:390
+msgid "also used for other domains"
+msgstr "也用於其他網域"
 
-#~ msgid "none"
-#~ msgstr "无"
+#: smartdns.js:402
+msgid "Certificate and Host Name"
+msgstr "憑證與主機名稱"
+
+#: smartdns.js:409
+msgid "Skip Certificate Check"
+msgstr "停用憑證驗證"
+
+#: smartdns.js:410
+msgid "Do not check certificate."
+msgstr "不驗證憑證的合法性。"
+
+#: smartdns.js:419
+msgid "TLS Hostname Verify"
+msgstr "驗證 TLS 主機名稱"
+
+#: smartdns.js:420
+msgid "Set TLS hostname to verify."
+msgstr "設定要驗證的 TLS 主機名稱。"
+
+#: smartdns.js:422 smartdns.js:434 smartdns.js:445
+msgid "Automatic by address"
+msgstr "按位址自動"
+
+#: smartdns.js:431
+msgid "TLS SNI Name"
+msgstr "TLS SNI 名稱"
+
+#: smartdns.js:432
+msgid "Set the server name indication (SNI) for queries, '-' disables it."
+msgstr "設定查詢使用的伺服器名稱指示（SNI），「-」表示停用 SNI。"
+
+#: smartdns.js:442
+msgid "HTTP Host"
+msgstr "HTTP 主機"
+
+#: smartdns.js:443
+msgid ""
+"Set the HTTP host used for the query. Use this parameter when the host of "
+"the URL address is an IP address."
+msgstr "設定查詢時使用的 HTTP 主機，當 URL 的主機部分是 IP 位址時使用此參數。"
+
+#: smartdns.js:452
+msgid "TLS SPKI Pinning"
+msgstr "TLS SPKI 指紋"
+
+#: smartdns.js:453
+msgid ""
+"Used to verify the TLS server. The value is a Base64 encoded SPKI "
+"fingerprint, leave it blank to skip this check."
+msgstr "用於驗證 TLS 伺服器，數值為 Base64 編碼的 SPKI 指紋，留空表示略過此項驗證。"
+
+#: smartdns.js:463
+msgid "Exclude Default Group"
+msgstr "從預設群組中排除"
+
+#: smartdns.js:463
+msgid "Exclude the DNS server from the default group."
+msgstr "從預設伺服器群組中排除。"
+
+#: smartdns.js:469
+msgid "IP Blacklist Filtering"
+msgstr "IP 黑名單過濾"
+
+#: smartdns.js:470
+msgid "Filter IP addresses with the blacklist."
+msgstr "使用 IP 黑名單過濾。"
+
+#: smartdns.js:475
+msgid "Anti Answer Forgery"
+msgstr "防回應偽造"
+
+#: smartdns.js:476
+msgid "Detect forged answers. Turn this off if DNS does not work properly."
+msgstr "防止回應偽造，如果啟用後 DNS 無法正常解析，請停用此功能。"
+
+#: smartdns.js:482
+msgid "Marking Packets"
+msgstr "封包標記"
+
+#: smartdns.js:483
+msgid "Set mark on packets."
+msgstr "設定封包標記。"
+
+#: smartdns.js:488
+msgid "Use Proxy"
+msgstr "使用代理"
+
+#: smartdns.js:489
+msgid "Use proxy to connect to upstream DNS server."
+msgstr "使用代理連線上游 DNS 伺服器。"
+
+#: smartdns.js:504
+msgid "Please set proxy server first."
+msgstr "請先設定代理伺服器。"
+
+#: smartdns.js:509
+msgid "Only socks5 proxy support UDP, QUIC and HTTP3 server."
+msgstr "僅 SOCKS5 代理支援 UDP、QUIC 和 HTTP/3 伺服器。"
+
+#: smartdns.js:516 smartdns.js:1504 smartdns.js:1595
+msgid "Additional Server Args"
+msgstr "額外的伺服器參數"
+
+#: smartdns.js:517
+msgid "Additional arguments for upstream DNS servers."
+msgstr "額外的上游 DNS 伺服器參數。"
+
+#: smartdns.js:548 smartdns.js:604 smartdns.js:822
+msgid "Domain"
+msgstr "網域"
+
+#: smartdns.js:549 smartdns.js:604 smartdns.js:1154 smartdns.js:1175
+msgid "IP Addresses"
+msgstr "IP 位址"
+
+#: smartdns.js:554
+msgid "Delete"
+msgstr "刪除"
+
+#: smartdns.js:594
+msgid "Show as table"
+msgstr "以表格編輯"
+
+#: smartdns.js:594
+msgid "Edit as text"
+msgstr "以文字編輯"
+
+#: smartdns.js:615
+msgid "Add"
+msgstr "新增"
+
+#: smartdns.js:639
+msgid "Fixed addresses: every row needs a domain and an IP address."
+msgstr "自訂解析：每一列都需要網域和 IP 位址。"
+
+#: smartdns.js:694
+msgid "Domains: %s"
+msgstr "網域：%s"
+
+#: smartdns.js:701
+msgid "No devices, the group has no effect"
+msgstr "沒有裝置，本群組不會生效"
+
+#: smartdns.js:702
+msgid "Devices: %s"
+msgstr "裝置：%s"
+
+#: smartdns.js:711
+msgid "No domains, the group has no effect"
+msgstr "沒有網域，本群組不會生效"
+
+#: smartdns.js:715
+msgid "Domains outside the list: %s"
+msgstr "網域：清單外，%s"
+
+#: smartdns.js:715
+msgid "Domains in the list: %s"
+msgstr "網域：清單內，%s"
+
+#: smartdns.js:725
+msgid "%d servers, via proxy"
+msgstr "%d 個，走代理"
+
+#: smartdns.js:725
+msgid "%d servers"
+msgstr "%d 個"
+
+#: smartdns.js:732 smartdns.js:1050
+msgid "No speed test"
+msgstr "不測速"
+
+#: smartdns.js:734 smartdns.js:1050
+msgid "Speed test %s"
+msgstr "測速 %s"
+
+#: smartdns.js:736
+msgid "No IPv6"
+msgstr "停用 IPv6"
+
+#: smartdns.js:738
+msgid "Extra blocking"
+msgstr "額外封鎖"
+
+#: smartdns.js:750
+msgid ""
+"Servers added here are only used by this group. Without servers the default "
+"ones are used."
+msgstr "這裡新增的伺服器只供本群組使用。不新增時使用預設上游。"
+
+#: smartdns.js:758
+msgid "The proxy server is set in Advanced, Files and Proxy."
+msgstr "代理伺服器在「進階設定 › 檔案與代理」中填寫。"
+
+#: smartdns.js:786 smartdns.js:801
+msgid "Follow global"
+msgstr "跟隨全域"
+
+#: smartdns.js:790 smartdns.js:797 smartdns.js:1401
+msgid "Disable IPv6 Addresses"
+msgstr "停用 IPv6 位址解析"
+
+#: smartdns.js:792 smartdns.js:810 smartdns.js:1135 smartdns.js:1192
+msgid "Additional Rule Flags"
+msgstr "額外規則旗標"
+
+#: smartdns.js:793 smartdns.js:811 smartdns.js:1136
+msgid "Additional flags for rules, see the help of domain-rule."
+msgstr "額外規則旗標，詳細說明請參考 domain-rule。"
+
+#: smartdns.js:798 smartdns.js:1402
+msgid "Disable HTTPS Records"
+msgstr "停用 HTTPS 記錄"
+
+#: smartdns.js:820
+msgid "Match By"
+msgstr "匹配方式"
+
+#: smartdns.js:823
+msgid "Device"
+msgstr "裝置"
+
+#: smartdns.js:826
+msgid "Range"
+msgstr "範圍"
+
+#: smartdns.js:827
+msgid ""
+"Outside the list: the listed domains use the default settings, every other "
+"domain uses this group."
+msgstr "「清單外的網域」表示：清單裡的網域用預設設定，其餘全部用本群組。"
+
+#: smartdns.js:829
+msgid "Domains in the list"
+msgstr "清單內的網域"
+
+#: smartdns.js:830
+msgid "Domains outside the list"
+msgstr "清單外的網域"
+
+#: smartdns.js:834
+msgid "Domains"
+msgstr "網域"
+
+#: smartdns.js:834 smartdns.js:1328
+msgid "One domain per line, subdomains are included."
+msgstr "每行一個網域，包含它的子網域。"
+
+#: smartdns.js:845
+msgid "Invalid domain."
+msgstr "網域無效。"
+
+#: smartdns.js:848 smartdns.js:931 smartdns.js:1086
+msgid "Domain List File"
+msgstr "網域清單檔案"
+
+#: smartdns.js:851
+msgid "Subscription URL"
+msgstr "訂閱網址"
+
+#: smartdns.js:852
+msgid "Updated at the update time on the Ad Blocking tab."
+msgstr "按「廣告封鎖」頁中的更新時間自動更新。"
+
+#: smartdns.js:857
+msgid "Client Address"
+msgstr "用戶端位址"
+
+#: smartdns.js:858
+msgid ""
+"If a client address is specified, only that client will apply this rule. You"
+" can enter an IP address, such as 1.2.3.4, or a MAC address, such as "
+"aa:bb:cc:dd:ee:ff."
+msgstr ""
+"如果指定了用戶端，只有該用戶端會套用相應規則。可以輸入 IP 位址，例如 1.2.3.4，或 MAC 位址，例如 aa:bb:cc:dd:ee:ff。"
+
+#: smartdns.js:865
+msgid "Client address format error, please input IP address or MAC address."
+msgstr "用戶端位址格式錯誤，請輸入 IP 位址或 MAC 位址。"
+
+#: smartdns.js:868
+msgid "Client Address File"
+msgstr "用戶端位址檔案"
+
+#: smartdns.js:869
+msgid "Upload client address file, same as Client Address function."
+msgstr "上傳用戶端位址檔案，與用戶端位址功能相同。"
+
+#: smartdns.js:875
+msgid ""
+"Give some domains or devices their own upstream servers and settings. "
+"Everything else uses the default settings. When several groups match: a "
+"group by device wins over a group by domain; of two groups with the same "
+"domain or device the lower one in the list wins, but a longer domain or a "
+"smaller subnet wins over a shorter or larger one. Block lists and fixed "
+"addresses do not apply to the devices of a group by device."
+msgstr ""
+"讓一部分網域或裝置使用專屬的上游伺服器和解析設定，其餘請求使用預設設定。同時匹配多個群組時：按裝置的群組優先於按網域的群組；網域或裝置相同的兩個群組，清單中靠下的生效，但更長的網域、更小的子網路優先。按裝置的群組中，封鎖清單和自訂解析不會生效。"
+
+#: smartdns.js:884
+msgid "Add Group"
+msgstr "新增解析群組"
+
+#: smartdns.js:893 smartdns.js:895 smartdns.js:1270
+msgid "Resolution Groups"
+msgstr "解析群組"
+
+#: smartdns.js:893 smartdns.js:913
+msgid "DNS Forwarding"
+msgstr "DNS 分流"
+
+#: smartdns.js:915 smartdns.js:924
+msgid "Match"
+msgstr "匹配條件"
+
+#: smartdns.js:917
+msgid "Settings"
+msgstr "設定"
+
+#: smartdns.js:926
+msgid "Resolution Options"
+msgstr "解析選項"
+
+#: smartdns.js:929
+msgid "Domain List"
+msgstr "網域清單"
+
+#: smartdns.js:930
+msgid "Configure forwarding domain name list."
+msgstr "設定分流網域清單。"
+
+#: smartdns.js:932 smartdns.js:1087
+msgid ""
+"Upload domain list file, or configure automatic download on the Files and "
+"Proxy page."
+msgstr "上傳網域清單檔案，或在「檔案與代理」頁面設定自動下載。"
+
+#: smartdns.js:934
+msgid "Blocking"
+msgstr "封鎖"
+
+#: smartdns.js:936
+msgid "Extra Block List File"
+msgstr "額外封鎖網域檔案"
+
+#: smartdns.js:936
+msgid "Only for this group."
+msgstr "只對本群組生效。"
+
+#: smartdns.js:971
+msgid "Subscriptions"
+msgstr "訂閱清單"
+
+#: smartdns.js:972
+msgid ""
+"Domain lists, hosts files and AdGuard rules are recognised. Only rules for "
+"whole domains are used. Downloaded after saving and applying."
+msgstr "支援網域清單、hosts 和 AdGuard 格式，自動識別。只使用針對整個網域的規則。儲存並套用後下載。"
+
+#: smartdns.js:987 smartdns.js:1708
+msgid "URL"
+msgstr "URL"
+
+#: smartdns.js:999
+msgid "Domain Count"
+msgstr "網域數"
+
+#: smartdns.js:1002
+msgid "Last Update"
+msgstr "上次更新"
+
+#: smartdns.js:1009
+msgid "Update Lists"
+msgstr "更新清單"
+
+#: smartdns.js:1010
+msgid "Update now"
+msgstr "立即更新"
+
+#: smartdns.js:1021
+msgid "Enable Auto Update"
+msgstr "啟用自動更新"
+
+#: smartdns.js:1021
+msgid "Update automatically every day or every week."
+msgstr "每天或每週自動更新。"
+
+#: smartdns.js:1026
+msgid "Update Time (Every Week)"
+msgstr "更新時間（每週）"
+
+#: smartdns.js:1028
+msgid "Every Day"
+msgstr "每天"
+
+#: smartdns.js:1029
+msgid "Every Sunday"
+msgstr "每週日"
+
+#: smartdns.js:1029
+msgid "Every Monday"
+msgstr "每週一"
+
+#: smartdns.js:1029
+msgid "Every Tuesday"
+msgstr "每週二"
+
+#: smartdns.js:1029
+msgid "Every Wednesday"
+msgstr "每週三"
+
+#: smartdns.js:1029
+msgid "Every Thursday"
+msgstr "每週四"
+
+#: smartdns.js:1029
+msgid "Every Friday"
+msgstr "每週五"
+
+#: smartdns.js:1030
+msgid "Every Saturday"
+msgstr "每週六"
+
+#: smartdns.js:1036
+msgid "Update Time (Every Day)"
+msgstr "更新時間（每天）"
+
+#: smartdns.js:1037
+msgid "Used by the downloaded files, the subscriptions and the groups."
+msgstr "下載檔案、訂閱清單和解析群組共用。"
+
+#: smartdns.js:1052
+msgid "Server Group %s"
+msgstr "伺服器群組 %s"
+
+#: smartdns.js:1054
+msgid "Dual-stack %s"
+msgstr "雙堆疊優選 %s"
+
+#: smartdns.js:1076
+msgid ""
+"Set blocking, speed test and other rules for a list of domains. For own "
+"upstream servers use a resolution group."
+msgstr "對一個網域清單設定封鎖、測速等規則。要使用專屬上游，請用「解析群組」。"
+
+#: smartdns.js:1084
+msgid "Domain Rule Name"
+msgstr "網域規則名稱"
+
+#: smartdns.js:1091
+msgid "No file selected, the rule has no effect"
+msgstr "未選擇檔案，規則不會生效"
+
+#: smartdns.js:1094 smartdns.js:1159
+msgid "Rules"
+msgstr "規則"
+
+#: smartdns.js:1097
+msgid "Block %s"
+msgstr "封鎖 %s"
+
+#: smartdns.js:1099 smartdns.js:1169
+msgid "No action, the rule has no effect"
+msgstr "沒有任何動作，規則不會生效"
+
+#: smartdns.js:1102
+msgid "DNS server group to use, such as office, home."
+msgstr "設定伺服器群組，例如 office、home。"
+
+#: smartdns.js:1109
+msgid "Block domain"
+msgstr "封鎖網域"
+
+#: smartdns.js:1109
+msgid "Block domain."
+msgstr "封鎖網域。"
+
+#: smartdns.js:1143
+msgid "IP Rule List"
+msgstr "IP 規則清單"
+
+#: smartdns.js:1144
+msgid "Set rules for specific IP addresses."
+msgstr "設定對應 IP 的規則。"
+
+#: smartdns.js:1152
+msgid "IP Rule Name"
+msgstr "IP 規則名稱"
+
+#: smartdns.js:1157
+msgid "No addresses, the rule has no effect"
+msgstr "沒有位址，規則不會生效"
+
+#: smartdns.js:1161 smartdns.js:1179
+msgid "Whitelist IP"
+msgstr "白名單"
+
+#: smartdns.js:1161 smartdns.js:1180
+msgid "Blacklist IP"
+msgstr "黑名單"
+
+#: smartdns.js:1161 smartdns.js:1181
+msgid "Ignore IP"
+msgstr "忽略 IP"
+
+#: smartdns.js:1162 smartdns.js:1182
+msgid "Bogus nxdomain"
+msgstr "假冒 IP"
+
+#: smartdns.js:1167 smartdns.js:1188
+msgid "IP alias"
+msgstr "IP 別名"
+
+#: smartdns.js:1172
+msgid "IP Set File"
+msgstr "IP 集合檔案"
+
+#: smartdns.js:1172
+msgid "Upload IP set file."
+msgstr "上傳 IP 集合檔案。"
+
+#: smartdns.js:1175
+msgid "IP addresses, CIDR format."
+msgstr "IP 位址，CIDR 格式。"
+
+#: smartdns.js:1179
+msgid "Whitelist IP Rule, Accept IP addresses within the range."
+msgstr "白名單規則，接受指定範圍的 IP 位址。"
+
+#: smartdns.js:1180
+msgid "Blacklist IP Rule, Decline IP addresses within the range."
+msgstr "黑名單規則，拒絕指定範圍的 IP 位址。"
+
+#: smartdns.js:1181
+msgid "Do not use these IP addresses."
+msgstr "忽略這些 IP 位址。"
+
+#: smartdns.js:1182
+msgid "Return SOA when the requested result contains a specified IP address."
+msgstr "當結果包含對應範圍的 IP 時，回傳 SOA。"
+
+#: smartdns.js:1188
+msgid ""
+"IP Address Mapping, Can be used for CDN acceleration with Anycast IP, such "
+"as Cloudflare's CDN."
+msgstr "IP 位址對應，可用於支援 Anycast IP 的 CDN 加速，例如 Cloudflare 的 CDN。"
+
+#: smartdns.js:1193
+msgid "Additional flags for rules, see the help of ip-rule."
+msgstr "額外規則旗標，詳細說明請參考 ip-rule。"
+
+#: smartdns.js:1214
+msgid "SmartDNS"
+msgstr "SmartDNS"
+
+#: smartdns.js:1215
+msgid "SmartDNS Server"
+msgstr "SmartDNS 伺服器"
+
+#: smartdns.js:1216
+msgid ""
+"SmartDNS is a local high-performance DNS server, supports finding fastest "
+"IP, supports ad filtering, and supports avoiding DNS poisoning."
+msgstr "SmartDNS 是一個本機高效能 DNS 伺服器，支援回傳最快 IP、廣告過濾，並避免 DNS 污染。"
+
+#: smartdns.js:1238
+msgid "Updating ..."
+msgstr "正在更新…"
+
+#: smartdns.js:1252
+msgid "Open Web UI"
+msgstr "開啟 Web 介面"
+
+#: smartdns.js:1259
+msgid "Restart Service"
+msgstr "重新啟動服務"
+
+#: smartdns.js:1269
+msgid "Ad Blocking"
+msgstr "廣告封鎖"
+
+#: smartdns.js:1271
+msgid "Domain Rules"
+msgstr "網域規則"
+
+#: smartdns.js:1272
+msgid "Resolution and Cache"
+msgstr "解析與快取"
+
+#: smartdns.js:1278
+msgid "Enable or disable the SmartDNS server."
+msgstr "啟用或停用 SmartDNS 服務。"
+
+#: smartdns.js:1281 smartdns.js:1520
+msgid "Local Port"
+msgstr "本機連接埠"
+
+#: smartdns.js:1282
+msgid ""
+"SmartDNS local server port, SmartDNS will be automatically set as main DNS "
+"when the port is 53."
+msgstr "SmartDNS 本機服務連接埠，當連接埠設定為 53 時，SmartDNS 將自動設定為主要 DNS。"
+
+#: smartdns.js:1288
+msgid "Automatically Set dnsmasq"
+msgstr "自動設定 dnsmasq"
+
+#: smartdns.js:1289
+msgid ""
+"With port 53 SmartDNS replaces the DNS of dnsmasq, with another port it is "
+"the upstream of dnsmasq. When SmartDNS does not answer, dnsmasq is restored "
+"automatically."
+msgstr ""
+"連接埠為 53 時取代 dnsmasq 的 DNS；其他連接埠時作為 dnsmasq 的上游。SmartDNS 無回應時自動還原 dnsmasq。"
+
+#: smartdns.js:1293
+msgid "Enable Web UI"
+msgstr "啟用 Web 介面"
+
+#: smartdns.js:1296
+msgid "Web UI Port"
+msgstr "Web 介面連接埠"
+
+#: smartdns.js:1302
+msgid "Web UI Log Directory"
+msgstr "Web 介面記錄目錄"
+
+#: smartdns.js:1303
+msgid ""
+"Directory of the query log database, for example on a USB disk. Empty means "
+"/var/lib/smartdns, in RAM and lost at a reboot. Changing it starts an empty "
+"log in the new place."
+msgstr ""
+"查詢記錄資料庫所在目錄，例如 USB 磁碟。留空表示 /var/lib/smartdns，位於記憶體中，重新啟動後遺失。更改後會在新位置重新開始記錄。"
+
+#: smartdns.js:1310
+msgid ""
+"Upstream DNS servers. UDP, TCP, DoT, DoH, DoQ and DoH3 are supported. Please"
+" configure several servers."
+msgstr "上游 DNS 伺服器，支援 UDP、TCP、DoT、DoH、DoQ 和 DoH3。建議設定多個伺服器。"
+
+#: smartdns.js:1324
+msgid "Own Lists"
+msgstr "自有清單"
+
+#: smartdns.js:1327
+msgid "Blocked Domains"
+msgstr "封鎖的網域"
+
+#: smartdns.js:1329
+msgid "Blocked Domains File"
+msgstr "封鎖網域檔案"
+
+#: smartdns.js:1329
+msgid "Upload domain list file."
+msgstr "上傳網域清單檔案。"
+
+#: smartdns.js:1330
+msgid "Allowed Domains"
+msgstr "放行的網域"
+
+#: smartdns.js:1331
+msgid ""
+"Never blocked by the subscriptions and lists above, with their subdomains."
+msgstr "這些網域及其子網域不會被上面的訂閱和清單封鎖。"
+
+#: smartdns.js:1344
+msgid "Fixed Addresses"
+msgstr "自訂解析"
+
+#: smartdns.js:1344
+msgid ""
+"Domains that always resolve to the given addresses, such as a NAS at home. "
+"Subdomains are included."
+msgstr "讓網域固定解析到指定的位址，例如家裡的 NAS。包含它的子網域。"
+
+#: smartdns.js:1345
+msgid "Rule List"
+msgstr "規則清單"
+
+#: smartdns.js:1352
+msgid "Speed Test"
+msgstr "測速"
+
+#: smartdns.js:1354
+msgid "Test speed and choose the fastest IP"
+msgstr "測速選擇最快 IP"
+
+#: smartdns.js:1355
+msgid "Off: the result of the upstream server is returned as it is."
+msgstr "關閉後不再探測，直接使用上游回傳的結果。"
+
+#: smartdns.js:1377
+msgid "Response Mode"
+msgstr "回應模式"
+
+#: smartdns.js:1378
+msgid ""
+"SmartDNS response mode, First Ping: return the first ping IP, Fastest IP: "
+"return the fastest IP, Fastest Response: return the fastest DNS response."
+msgstr ""
+"SmartDNS 回應模式，最快 Ping：回傳最早有 ping 結果的 IP，速度適中；最快 IP：回傳最快 "
+"IP，查詢時間可能較長；最快回應：回傳最快回應的結果，查詢時間較短。"
+
+#: smartdns.js:1380
+msgid "First Ping"
+msgstr "最快 Ping"
+
+#: smartdns.js:1381
+msgid "Fastest IP"
+msgstr "最快 IP"
+
+#: smartdns.js:1382
+msgid "Fastest Response"
+msgstr "最快回應"
+
+#: smartdns.js:1390
+msgid "Cache"
+msgstr "快取"
+
+#: smartdns.js:1393
+msgid "Cache Size"
+msgstr "快取大小"
+
+#: smartdns.js:1393
+msgid "DNS cache size, 0 disables the cache."
+msgstr "DNS 快取大小，設定為 0 則停用快取。"
+
+#: smartdns.js:1394
+msgid "Cache Persist"
+msgstr "快取持久化"
+
+#: smartdns.js:1394
+msgid "Write cache to disk on exit and load on startup."
+msgstr "結束時將快取儲存到磁碟，啟動時載入。"
+
+#: smartdns.js:1395
+msgid "Serve Expired"
+msgstr "過期快取回應"
+
+#: smartdns.js:1396
+msgid ""
+"Attempts to serve old responses from cache with a TTL of 0 in the response "
+"without waiting for the actual resolution to finish."
+msgstr "查詢效能最佳化：有請求時嘗試以 TTL 為 0 的過期記錄回應，避免查詢等待。"
+
+#: smartdns.js:1397
+msgid "Domain Prefetch"
+msgstr "網域預先載入"
+
+#: smartdns.js:1398
+msgid "Enable domain prefetch, accelerate domain response speed."
+msgstr "啟用網域預先載入，加速網域回應。"
+
+#: smartdns.js:1400
+msgid "Record Types"
+msgstr "記錄類型"
+
+#: smartdns.js:1405
+msgid "Domain TTL"
+msgstr "網域 TTL"
+
+#: smartdns.js:1405
+msgid "TTL for all domain results."
+msgstr "設定所有網域的 TTL 值。"
+
+#: smartdns.js:1406
+msgid "Domain TTL Min"
+msgstr "網域 TTL 最小值"
+
+#: smartdns.js:1406
+msgid "Minimum TTL for all domain results."
+msgstr "所有網域的最小 TTL 值。"
+
+#: smartdns.js:1408
+msgid "Domain TTL Max"
+msgstr "網域 TTL 最大值"
+
+#: smartdns.js:1408
+msgid "Maximum TTL for all domain results."
+msgstr "所有網域的最大 TTL 值。"
+
+#: smartdns.js:1409
+msgid "Reply Domain TTL Max"
+msgstr "回應網域 TTL 最大值"
+
+#: smartdns.js:1409
+msgid "Maximum TTL in replies to clients."
+msgstr "設定回傳給用戶端的網域 TTL 最大值。"
+
+#: smartdns.js:1418
+msgid "Listening Services"
+msgstr "監聽服務"
+
+#: smartdns.js:1419
+msgid "Second Server Settings"
+msgstr "第二 DNS 伺服器"
+
+#: smartdns.js:1420
+msgid "Local Names"
+msgstr "本機網域"
+
+#: smartdns.js:1421
+msgid "IP Rules"
+msgstr "IP 規則"
+
+#: smartdns.js:1422
+msgid "IPset / NFTset"
+msgstr "IPset / NFTset"
+
+#: smartdns.js:1423
+msgid "Files and Proxy"
+msgstr "檔案與代理"
+
+#: smartdns.js:1423
+msgid ""
+"Download domain list files for domain-rule and include config files, please "
+"refresh the page after download to take effect."
+msgstr "下載網域規則所需的網域清單檔案和 SmartDNS 設定檔，下載完成後重新整理頁面。"
+
+#: smartdns.js:1424
+msgid "Logs"
+msgstr "記錄"
+
+#: smartdns.js:1425
+msgid "Custom Settings"
+msgstr "自訂設定"
+
+#: smartdns.js:1425
+msgid "SmartDNS custom settings, see the configuration guide for the options."
+msgstr "SmartDNS 自訂設定，詳細參數請參考設定指南。"
+
+#: smartdns.js:1429
+msgid "Server Name"
+msgstr "伺服器名稱"
+
+#: smartdns.js:1429
+msgid "SmartDNS server name."
+msgstr "SmartDNS 的伺服器名稱，預設為 smartdns，留空則使用主機名稱。"
+
+#: smartdns.js:1435 smartdns.js:1527
+msgid "TCP Server"
+msgstr "TCP 伺服器"
+
+#: smartdns.js:1435 smartdns.js:1527
+msgid "Enable the TCP DNS server."
+msgstr "啟用 TCP 伺服器。"
+
+#: smartdns.js:1440
+msgid "IPv6 Server"
+msgstr "IPv6 伺服器"
+
+#: smartdns.js:1440
+msgid "Enable the IPv6 DNS server."
+msgstr "啟用 IPv6 伺服器。"
+
+#: smartdns.js:1445
+msgid "DoT Server"
+msgstr "DoT 伺服器"
+
+#: smartdns.js:1445
+msgid "Enable the DoT DNS server."
+msgstr "啟用 DoT 伺服器。"
+
+#: smartdns.js:1449
+msgid "DoT Server Port"
+msgstr "DoT 伺服器連接埠"
+
+#: smartdns.js:1449
+msgid "SmartDNS DoT server port."
+msgstr "SmartDNS DoT 伺服器連接埠。"
+
+#: smartdns.js:1457
+msgid "DoH Server"
+msgstr "DoH 伺服器"
+
+#: smartdns.js:1457
+msgid "Enable the DoH DNS server."
+msgstr "啟用 DoH 伺服器。"
+
+#: smartdns.js:1461
+msgid "DoH Server Port"
+msgstr "DoH 伺服器連接埠"
+
+#: smartdns.js:1461
+msgid "SmartDNS DoH server port."
+msgstr "SmartDNS DoH 伺服器連接埠。"
+
+#: smartdns.js:1468
+msgid "DDR"
+msgstr "DDR"
+
+#: smartdns.js:1468
+msgid ""
+"Enable Discovery of Designated Resolvers for enabled local DNS services."
+msgstr "為已啟用的本機 DNS 服務開啟指定解析器探索。"
+
+#: smartdns.js:1472
+msgid "Server Cert"
+msgstr "伺服器憑證"
+
+#: smartdns.js:1472
+msgid "Server certificate file path."
+msgstr "伺服器憑證檔案路徑。"
+
+#: smartdns.js:1479
+msgid "Server Cert Key"
+msgstr "伺服器憑證私鑰"
+
+#: smartdns.js:1479
+msgid "Server certificate key file path."
+msgstr "伺服器憑證私鑰檔案路徑。"
+
+#: smartdns.js:1486
+msgid "Server Cert Key Pass"
+msgstr "伺服器憑證私鑰密碼"
+
+#: smartdns.js:1486
+msgid "Server certificate key file password."
+msgstr "伺服器憑證私鑰檔案密碼。"
+
+#: smartdns.js:1493
+msgid "Bind Device"
+msgstr "繫結裝置"
+
+#: smartdns.js:1493
+msgid "Listen only on the specified interfaces."
+msgstr "僅在指定介面監聽，避免非本機網路的 DNS 查詢請求。"
+
+#: smartdns.js:1498
+msgid "Bind Device Name"
+msgstr "繫結裝置名稱"
+
+#: smartdns.js:1498
+msgid "Name of the device to listen on."
+msgstr "繫結裝置名稱。"
+
+#: smartdns.js:1505 smartdns.js:1596
+msgid ""
+"Additional server args, refer to the help description of the bind option."
+msgstr "額外伺服器參數，請參考 bind 選項說明。"
+
+#: smartdns.js:1515
+msgid "Enable or disable second DNS server."
+msgstr "是否啟用第二 DNS 伺服器。"
+
+#: smartdns.js:1520
+msgid "SmartDNS local server port."
+msgstr "SmartDNS 本機服務連接埠。"
+
+#: smartdns.js:1533
+msgid "Query through a specific DNS server group, such as office, home."
+msgstr "使用指定伺服器群組查詢，例如 office、home。"
+
+#: smartdns.js:1539
+msgid "Skip Speed Check"
+msgstr "跳過測速"
+
+#: smartdns.js:1540
+msgid "Do not check speed."
+msgstr "停用測速。"
+
+#: smartdns.js:1545
+msgid "Skip Address Rules"
+msgstr "跳過 address 規則"
+
+#: smartdns.js:1546
+msgid "Skip address rules."
+msgstr "跳過 address 規則。"
+
+#: smartdns.js:1551
+msgid "Skip Nameserver Rules"
+msgstr "跳過 nameserver 規則"
+
+#: smartdns.js:1552
+msgid "Skip nameserver rules."
+msgstr "跳過 Nameserver 規則。"
+
+#: smartdns.js:1557
+msgid "Skip IPset Rules"
+msgstr "跳過 IPset 規則"
+
+#: smartdns.js:1558
+msgid "Skip IPset rules."
+msgstr "跳過 IPset 規則。"
+
+#: smartdns.js:1563
+msgid "Skip Address SOA Rules"
+msgstr "跳過 address SOA（#）規則"
+
+#: smartdns.js:1564
+msgid "Skip address SOA rules."
+msgstr "跳過 address SOA（#）規則。"
+
+#: smartdns.js:1568
+msgid "Skip Dual-stack Selection"
+msgstr "跳過雙堆疊優選"
+
+#: smartdns.js:1569
+msgid "Skip dual-stack selection."
+msgstr "跳過雙堆疊優選。"
+
+#: smartdns.js:1574
+msgid "Skip Cache"
+msgstr "跳過快取"
+
+#: smartdns.js:1574
+msgid "Skip cache."
+msgstr "跳過快取。"
+
+#: smartdns.js:1579
+msgid "Force AAAA SOA"
+msgstr "停用 IPv6 位址解析"
+
+#: smartdns.js:1579
+msgid "Force AAAA SOA."
+msgstr "停用 IPv6 位址解析。"
+
+#: smartdns.js:1584
+msgid "Force HTTPS SOA"
+msgstr "停用 HTTPS 記錄解析"
+
+#: smartdns.js:1584
+msgid "Force HTTPS SOA."
+msgstr "停用 HTTPS 記錄解析。"
+
+#: smartdns.js:1588
+msgid "Skip IP Alias"
+msgstr "跳過 IP 別名"
+
+#: smartdns.js:1608
+msgid "Resolve Local Hostnames"
+msgstr "解析本機主機名稱"
+
+#: smartdns.js:1608
+msgid "Resolve local hostnames by reading dnsmasq or odhcpd lease files."
+msgstr "讀取 dnsmasq 或 odhcpd 的租約檔案，解析本機主機名稱。"
+
+#: smartdns.js:1613
+msgid "mDNS Lookup"
+msgstr "mDNS 查詢"
+
+#: smartdns.js:1613
+msgid "Resolve local network hostnames via mDNS."
+msgstr "使用 mDNS 協定解析本機網路主機名稱。"
+
+#: smartdns.js:1618
+msgid "Hosts File"
+msgstr "Hosts 檔案"
+
+#: smartdns.js:1618
+msgid "Include hosts file."
+msgstr "包含 hosts 檔案。"
+
+#: smartdns.js:1635
+msgid "DNS64"
+msgstr "DNS64"
+
+#: smartdns.js:1642
+msgid "IP Blacklist"
+msgstr "IP 黑名單"
+
+#: smartdns.js:1643
+msgid ""
+"Configure IP blacklists that will be filtered from the results of specific "
+"DNS server."
+msgstr "設定要從指定 DNS 伺服器結果中過濾的 IP 黑名單。"
+
+#: smartdns.js:1649
+msgid "No Speed IPset Name"
+msgstr "測速失敗時 IPset 名稱"
+
+#: smartdns.js:1650
+msgid ""
+"IPset name, the domain result is added to this IPset when the speed check "
+"fails."
+msgstr "IPset 名稱，測速失敗時將查詢結果加入對應的 IPset 集合。"
+
+#: smartdns.js:1654
+msgid "No Speed NFTset Name"
+msgstr "測速失敗時 NFTset 名稱"
+
+#: smartdns.js:1655
+msgid ""
+"NFTset name, the domain result is added to this NFTset when the speed check "
+"fails, format: [#[4|6]:[family#table#set]]"
+msgstr "NFTset 名稱，測速失敗時將查詢結果加入對應的 NFTset 集合，格式：[#[4|6]:[family#table#set]]"
+
+#: smartdns.js:1661
+msgid "Upload Config File"
+msgstr "上傳設定檔"
+
+#: smartdns.js:1662
+msgid "Upload SmartDNS config file to /etc/smartdns/conf.d"
+msgstr "上傳設定檔到 /etc/smartdns/conf.d"
+
+#: smartdns.js:1668
+msgid "Upload Domain List File"
+msgstr "上傳網域清單檔案"
+
+#: smartdns.js:1669
+msgid "Upload domain list file to /etc/smartdns/domain-set"
+msgstr "上傳網域清單檔案到 /etc/smartdns/domain-set"
+
+#: smartdns.js:1675
+msgid "Upload Other File"
+msgstr "上傳其他檔案"
+
+#: smartdns.js:1681
+msgid "Update Files"
+msgstr "更新檔案"
+
+#: smartdns.js:1690
+msgid "Update"
+msgstr "更新"
+
+#: smartdns.js:1695
+msgid "Download Files"
+msgstr "下載檔案"
+
+#: smartdns.js:1696
+msgid "List of files to download."
+msgstr "下載檔案清單。"
+
+#: smartdns.js:1704
+msgid "File Name"
+msgstr "檔名"
+
+#: smartdns.js:1722
+msgid "File Type"
+msgstr "檔案類型"
+
+#: smartdns.js:1723
+msgid "Domain list (/etc/smartdns/domain-set)"
+msgstr "網域清單（/etc/smartdns/domain-set）"
+
+#: smartdns.js:1724
+msgid "SmartDNS config (/etc/smartdns/conf.d)"
+msgstr "SmartDNS 設定檔（/etc/smartdns/conf.d）"
+
+#: smartdns.js:1725
+msgid "IP set file (/etc/smartdns/ip-set)"
+msgstr "IP 集合檔案（/etc/smartdns/ip-set）"
+
+#: smartdns.js:1726
+msgid "Other file (/etc/smartdns/download)"
+msgstr "其他檔案（/etc/smartdns/download）"
+
+#: smartdns.js:1730
+msgid "Description"
+msgstr "描述"
+
+#: smartdns.js:1735
+msgid "Proxy Server"
+msgstr "代理伺服器"
+
+#: smartdns.js:1735
+msgid "Proxy Server URL, format: [socks5|http]://user:pass@ip:port."
+msgstr "代理伺服器 URL，格式：[socks5|http]://user:pass@ip:port。"
+
+#: smartdns.js:1743
+msgid ""
+"Proxy server URL format error, format: [socks5|http]://user:pass@ip:port."
+msgstr "代理伺服器 URL 格式錯誤，格式：[socks5|http]://user:pass@ip:port。"
+
+#: smartdns.js:1750
+msgid "Log Level"
+msgstr "記錄層級"
+
+#: smartdns.js:1762
+msgid "Log Output Mode"
+msgstr "記錄輸出模式"
+
+#: smartdns.js:1765 smartdns.js:1791
+msgid "file"
+msgstr "檔案"
+
+#: smartdns.js:1766 smartdns.js:1792
+msgid "syslog"
+msgstr "系統記錄"
+
+#: smartdns.js:1768
+msgid "Log Size"
+msgstr "記錄大小"
+
+#: smartdns.js:1773
+msgid "Log Number"
+msgstr "記錄數量"
+
+#: smartdns.js:1778
+msgid "Log File"
+msgstr "記錄檔路徑"
+
+#: smartdns.js:1783
+msgid "Enable Audit Log"
+msgstr "啟用稽核記錄"
+
+#: smartdns.js:1788
+msgid "Audit Log Output Mode"
+msgstr "稽核記錄輸出模式"
+
+#: smartdns.js:1795
+msgid "Audit Log Size"
+msgstr "稽核記錄大小"
+
+#: smartdns.js:1800
+msgid "Audit Log Number"
+msgstr "稽核記錄數量"
+
+#: smartdns.js:1805
+msgid "Audit Log File"
+msgstr "稽核記錄檔路徑"
+
+#: smartdns.js:1810
+msgid "Generate Coredump"
+msgstr "產生 Coredump"
+
+#: smartdns.js:1811
+msgid ""
+"Generate a coredump file when SmartDNS crashes, located at "
+"/tmp/smartdns.xxx.core."
+msgstr "當 SmartDNS 崩潰時產生 coredump 檔案，位於 /tmp/smartdns.xxx.core。"
+
+#: smartdns.js:1820
+msgid "Technical Support"
+msgstr "技術支援"
+
+#: smartdns.js:1821
+msgid "If you like this software, please buy me a cup of coffee."
+msgstr "如果本軟體對你有幫助，歡迎請作者喝杯咖啡。"
+
+#: smartdns.js:1825
+msgid "SmartDNS Official Website"
+msgstr "SmartDNS 官方網站"
+
+#: smartdns.js:1826
+msgid "Open Website"
+msgstr "開啟網站"
+
+#: smartdns.js:1833 smartdns.js:1834
+msgid "Report bugs"
+msgstr "回報 Bug"
+
+#: smartdns.js:1841
+msgid "Donate to SmartDNS"
+msgstr "捐助 SmartDNS 專案"
+
+#: smartdns.js:1842
+msgid "Donate"
+msgstr "捐款"

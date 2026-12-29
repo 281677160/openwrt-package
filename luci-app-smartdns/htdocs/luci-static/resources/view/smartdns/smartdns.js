@@ -141,7 +141,7 @@ function validateSpeedCheck(section_id, value) {
 		if (check_mode[i] == "ping")
 			continue;
 
-		if (check_mode[i].indexOf("tcp:") == 0) {
+		if (/^tcp(-syn)?:/.test(check_mode[i])) {
 			if (check_mode[i].split(":")[1] == "")
 				return _("TCP port is empty");
 
@@ -178,13 +178,13 @@ function validateServerGroup(section_id, value) {
 		|| _('Server Group %s does not exist').format(value);
 }
 
-function serverGroupNames() {
+function addServerGroups(option) {
 	var names = new Set();
 	uci.sections('smartdns', 'server').forEach(function (server) {
 		if (server.server_group != undefined)
 			names.add(server.server_group);
 	});
-	return Array.from(names);
+	names.forEach(function (name) { option.value(name, name); });
 }
 
 // an option of a section, on a tab when the section has tabs
@@ -390,7 +390,7 @@ function addServerOptions(s, owner) {
 			return E('span', {}, [group, ' ', warning(_('also used for other domains'))]);
 		};
 		o.datatype = "hostname";
-		serverGroupNames().forEach(L.bind(o.value, o));
+		addServerGroups(o);
 	}
 
 	// certificate and host name options, shown for the types that use them
@@ -751,7 +751,7 @@ function addUpstreamTab(s, section_id) {
 	o.placeholder = _('Default');
 	o.datatype = 'hostname';
 	o.validate = validateServerGroup;
-	serverGroupNames().forEach(L.bind(o.value, o));
+	addServerGroups(o);
 	var groupOption = o;
 
 	o = s.taboption('upstream', form.SectionValue, '__group_servers__', form.GridSection, 'server', null,
@@ -842,7 +842,7 @@ function addGroupMatchTab(s) {
 		uci.set('smartdns', sid, 'domain', value.split(/\s+/).filter(Boolean));
 	};
 	o.validate = function (sid, value) {
-		return String(value).split(/\s+/).every(function (domain) { return /^[^\/'"#]*$/.test(domain) }) || _('Invalid domain.');
+		return String(value).split(/\s+/).every(function (domain) { return (/^[^\/'"#]*$/.test(domain)) }) || _('Invalid domain.');
 	};
 
 	o = addFileUpload(s, 'match', 'domain_file', _('Domain List File'), null, 'domain-set');
@@ -1103,7 +1103,7 @@ function addDomainRuleList(parent) {
 	o.placeholder = _("Default")
 	o.datatype = "hostname"
 	o.modalonly = true;
-	serverGroupNames().forEach(L.bind(o.value, o));
+	addServerGroups(o);
 	o.validate = validateServerGroup;
 
 	o = s.option(form.ListValue, "block_domain_type", _("Block domain"), _("Block domain."));
