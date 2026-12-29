@@ -1196,7 +1196,7 @@ function gen_config(var)
 			end
 
 			if not NO_RUN and run_in_global then
-				api.log("  - 加载 Xray 负载均衡 节点【" .. (_node.remarks or "") .. "】，子节点数量：" .. #(blc_nodes or {}))
+				api.log(2, api.i18n.translatef("Loading Xray load balancing node [%s] with %s child nodes.", (_node.remarks or ""), #(blc_nodes or {})))
 			end
 
 			local valid_nodes = {}
@@ -1901,12 +1901,8 @@ function gen_config(var)
 					}
 				},
 				settings = {
-					servers = {
-						{
-							address = dns_socks_address,
-							port = tonumber(dns_socks_port)
-						}
-					}
+					address = dns_socks_address,
+					port = tonumber(dns_socks_port)
 				}
 			})
 		else
@@ -2272,18 +2268,10 @@ function gen_proto_config(var)
 				security = "none"
 			},
 			settings = {
-				servers = {
-					{
-						address = server_address,
-						port = tonumber(server_port),
-						users = (server_username and server_password) and {
-							{
-								user = server_username,
-								pass = server_password
-							}
-						} or nil
-					}
-				}
+				address = server_address,
+				port = tonumber(server_port),
+				user = (server_username and server_password) and server_username or nil,
+				pass = (server_username and server_password) and server_password or nil
 			}
 		}
 		if outbound then table.insert(outbounds, outbound) end

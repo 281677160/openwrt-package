@@ -2097,9 +2097,6 @@ msgstr "【%s】 进程 %s 错误，跳过此透明代理！"
 msgid "Analyzing the node configuration of the Socks service..."
 msgstr "分析 Socks 服务的节点配置..."
 
-msgid "Log file is too long, clear it!"
-msgstr "日志文件过长，清空处理！"
-
 msgid "The task is currently running automatically as a scheduled task; no reconfiguration of the scheduled task is required."
 msgstr "当前为计划任务自动运行，不重新配置定时任务。"
 
@@ -2418,20 +2415,8 @@ msgstr "更新【%s】"
 msgid "Matching node:"
 msgstr "匹配节点："
 
-msgid "First Matching node:"
-msgstr "第一匹配节点："
-
-msgid "Second Matching node:"
-msgstr "第二匹配节点："
-
-msgid "Third Matching node:"
-msgstr "第三匹配节点："
-
-msgid "Fourth Matching node:"
-msgstr "第四匹配节点："
-
-msgid "Fifth Matching node:"
-msgstr "第五匹配节点："
+msgid "Matching node (priority %d):"
+msgstr "第 %d 匹配节点："
 
 msgid "Unable to find the best matching node, now replaced with:"
 msgstr "无法找到最匹配的节点，当前已更换为："

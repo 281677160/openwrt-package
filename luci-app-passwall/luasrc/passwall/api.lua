@@ -27,13 +27,37 @@ CACHE_PATH = TMP_PATH .. "_tmp"
 S_TMP_PATH = "/tmp/etc/" .. s_config
 TMP_IFACE_PATH = TMP_PATH .. "/iface"
 
-function log(...)
-	local result = os.date("%Y-%m-%d %H:%M:%S: ") .. table.concat({...}, " ")
+local lang = uci:get("luci", "main", "lang") or "auto"
+if lang == "auto" then
+	local auto_lang = uci:get(c_config, "@global[0]", "auto_lang")
+	if auto_lang then lang = auto_lang end
+end
+if lang == "auto" then
+	lang = i18n.default
+end
+i18n.setlanguage(lang)
+
+function echolog(...)
+	local result = table.concat({...}, " ")
 	local f, err = io.open(LOG_FILE, "a")
 	if f and err == nil then
 		f:write(result .. "\n")
 		f:close()
 	end
+end
+
+function echolog_date(...)
+	local result = os.date("%Y-%m-%d %H:%M:%S: ") .. table.concat({...}, " ")
+	echolog(result)
+end
+
+function format_log(level, ...)
+	local prefix = level > 0 and (string.rep("  ", level) .. "- ") or ""
+	return prefix .. table.concat({...}, " ")
+end
+
+function log(level, ...)
+	echolog_date(format_log(level, ...))
 end
 
 function is_old_uci()
@@ -223,6 +247,10 @@ function exec_call_as_gid(cmd, gid)
 	return status == "exited" and code or 255, trim(out)
 end
 
+function exec_call_as_direct(cmd)
+	return exec_call_as_gid(cmd, DIRECT_GID)
+end
+
 function base64Decode(text)
 	if type(text) ~= "string" then return "" end
 	local encoded = text:gsub("%z", ""):gsub("%c", ""):gsub("_", "/"):gsub("-", "+"):gsub("=+$", "")
@@ -315,7 +343,7 @@ function resolve_domain(domain, dns)
 	end
 	local rc, result
 	for _, dns_server in ipairs(dns_servers) do
-		rc, result = exec_call_as_gid("LC_ALL=C busybox nslookup " .. util.shellquote(domain) .. " " .. util.shellquote(dns_server), DIRECT_GID)
+		rc, result = exec_call_as_direct("LC_ALL=C busybox nslookup " .. util.shellquote(domain) .. " " .. util.shellquote(dns_server))
 		local ips, seen, answer = {}, {}, false
 		for line in result:gmatch("[^\r\n]+") do
 			if line:match("^%s*Name:") then answer = true end
@@ -330,13 +358,13 @@ function resolve_domain(domain, dns)
 	return nil, result, rc
 end
 
-function curl_base(url, file, args, gid)
+function curl_base(url, file, args, direct)
 	if not args then args = {} end
 	if file then
 		args[#args + 1] = "-o " .. file
 	end
 	local cmd = string.format('curl %s "%s"', table_join(args), url)
-	if gid then return exec_call_as_gid(cmd, gid) end
+	if direct then return exec_call_as_direct(cmd) end
 	return exec_call(cmd)
 end
 
@@ -375,7 +403,7 @@ function curl_direct(url, file, args)
 		end
 		tmp_args[#tmp_args + 1] = "--resolve " .. util.shellquote(domain .. ":" .. port .. ":" .. table.concat(ips, ","))
 	end
-	return curl_base(url, file, tmp_args, DIRECT_GID)
+	return curl_base(url, file, tmp_args, true)
 end
 
 function curl_auto(url, file, args)
@@ -878,20 +906,15 @@ function get_transparent_proxy_support()
 		return modules:find("\n" .. name .. " ", 1, true) ~= nil
 	end
 
-	local function detect_backends(available)
-		local nft = available("nft_redir", "NFT_REDIR") and available("nft_tproxy", "NFT_TPROXY")
-		local iptables = available("xt_REDIRECT", "NETFILTER_XT_TARGET_REDIRECT") and available("xt_TPROXY", "NETFILTER_XT_TARGET_TPROXY")
-		return nft, iptables
-	end
-
-	local nft, iptables = detect_backends(loaded)
-	local has_tproxy = nft or iptables
-	-- Preserve IPv6 option visibility when the loaded modules satisfy the old checks.
-	if has_tproxy and (loaded("ip6table_mangle") or loaded("nft_tproxy")) then
+	local nft = loaded("nft_redir") and loaded("nft_tproxy")
+	local ipt = loaded("xt_REDIRECT") and loaded("xt_TPROXY")
+	if (nft or ipt) and (loaded("ip6table_mangle") or loaded("nft_tproxy")) then
 		return true, true
 	end
+
+	-- Keep both options visible when built-in kernel support cannot be verified.
 	if not fs.access("/proc/config.gz") then
-		return has_tproxy, false
+		return true, true
 	end
 
 	local config = "\n" .. (sys.exec("zcat /proc/config.gz 2>/dev/null") or "") .. "\n"
@@ -899,10 +922,14 @@ function get_transparent_proxy_support()
 		return loaded(module_name) or config:find("\nCONFIG_" .. config_name .. "=y\n", 1, true) ~= nil
 	end
 
-	nft, iptables = detect_backends(available)
-	local has_ipv6 = (nft and (loaded("nft_tproxy") or available("nf_tproxy_ipv6", "NF_TPROXY_IPV6"))) or (iptables and available("ip6table_mangle", "IP6_NF_MANGLE"))
+	nft = nft or (available("nft_redir", "NFT_REDIR") and available("nft_tproxy", "NFT_TPROXY"))
+	ipt = ipt or (available("xt_REDIRECT", "NETFILTER_XT_TARGET_REDIRECT")
+		and available("xt_TPROXY", "NETFILTER_XT_TARGET_TPROXY"))
 
-	return nft or iptables, has_ipv6
+	local has_ipv6 = (nft and (loaded("nft_tproxy") or available("nf_tproxy_ipv6", "NF_TPROXY_IPV6")))
+		or (ipt and available("ip6table_mangle", "IP6_NF_MANGLE"))
+
+	return nft or ipt, has_ipv6
 end
 
 function clone(org)
@@ -1408,7 +1435,7 @@ function to_download(app_name, url, size, task_id, keep_files)
 	if not keep_files then remove("/tmp/" .. app_name .. "_download.*") end
 
 	local tmp_file
-	if task_id and task_id:match("^[%w_-]+$") then
+	if task_id and (app_name ~= appname or task_id:match("^[%w_-]+%.[1-9]%d*$")) then
 		tmp_file = "/tmp/" .. app_name .. "_download." .. task_id
 		remove(tmp_file)
 	else
@@ -1461,7 +1488,14 @@ function to_download_progress(app_name, task_id, total_size)
 	local tmp_file = "/tmp/" .. app_name .. "_download." .. task_id
 	local downloaded
 	if app_name == appname then
-		downloaded = (tonumber((fs.stat(tmp_file .. "1", "size"))) or 0) + (tonumber((fs.stat(tmp_file .. "2", "size"))) or 0)
+		local part = 1
+		downloaded = 0
+		while true do
+			local size = fs.stat(tmp_file .. "." .. part, "size")
+			if not size then break end
+			downloaded = downloaded + size
+			part = part + 1
+		end
 	else
 		downloaded = tonumber((fs.stat(tmp_file, "size"))) or 0
 	end
@@ -1609,7 +1643,7 @@ function get_version()
 	else
 		version = sys.exec("opkg list-installed luci-app-passwall 2>/dev/null | awk '{print $3}'")
 		if not version or version == "" then
-			version = sys.exec("apk list luci-app-passwall 2>/dev/null | awk '/installed/ {print $1}' | cut -d'-' -f4-")
+			version = sys.exec("apk --no-network list --installed luci-app-passwall 2>/dev/null | awk '{print $1}' | cut -d'-' -f4-")
 		end
 		version = (version or ""):match("^%s*(.-)%s*$")
 		if version ~= "" then
@@ -1619,6 +1653,15 @@ function get_version()
 	version = (version or ""):match("^%s*(.-)%s*$")
 	-- Normalize APK's -rN release notation while retaining the release number.
 	return (version:gsub("%-r(%d+)$", "-%1"))
+end
+
+local function get_current_language()
+	local lang = uci:get("luci", "main", "lang") or "auto"
+	if lang == "auto" then return "" end
+	lang = lang:lower():gsub("_", "-")
+	if lang == "zh" or lang == "zh-sg" or lang:match("^zh%-hans") then return "zh-cn" end
+	if lang == "zh-hk" or lang == "zh-mo" or lang:match("^zh%-hant") then return "zh-tw" end
+	return lang:match("^[a-z][a-z0-9%-]*$") or ""
 end
 
 function to_check_self()
@@ -1643,40 +1686,71 @@ function to_check_self()
 		prefix = compare_versions(kernel, "<", "5.11") and "22.03-_" or "23.05-24.10_"
 		extension = ".ipk"
 	end
-	local main, i18n_package
+	local main, translations = nil, {}
+	-- Prefer the firmware-specific assets over legacy unprefixed files.
 	for _, search_prefix in ipairs({prefix, ""}) do
 		for _, asset in ipairs(release.assets or {}) do
 			local name = asset.name or ""
 			if name:find(search_prefix, 1, true) == 1 and name:sub(-#extension) == extension then
 				name = name:sub(#search_prefix + 1)
-				if not main and name:match("^luci%-app%-" .. appname .. "[_%-]%d") then main = asset end
-				if not i18n_package and name:match("^luci%-i18n%-" .. appname .. "%-zh%-cn[_%-]%d") then i18n_package = asset end
+				local package_name = name:match("^(luci%-[a-z0-9%-]+)[_%-]%d")
+				if not main and name:match("^luci%-app%-" .. appname .. "[_%-]%d") then
+					asset.package_name = package_name
+					main = asset
+				end
+				local code = name:match("^luci%-i18n%-" .. appname .. "%-([a-z][a-z0-9%-]-)[_%-]%d")
+				if code and not translations[code] then
+					asset.package_name = package_name
+					translations[code] = asset
+				end
 			end
 		end
-		if main and i18n_package then break end
 	end
-	if not main or not i18n_package then
+	if not main then
 		return {code = 1, error = i18n.translate("Get remote version info failed.")}
 	end
-	cache_update_digests(appname, {main, i18n_package})
+	local current = get_current_language()
+	local codes = {}
+	for code in pairs(translations) do
+		if code == current or is_install("luci-i18n-" .. appname .. "-" .. code) then
+			codes[#codes + 1] = code
+		end
+	end
+	table.sort(codes)
+	local assets = {main}
+	for _, code in ipairs(codes) do
+		assets[#assets + 1] = translations[code]
+	end
+	cache_update_digests(appname, assets)
 	return {
 		code = 0, has_update = has_update, local_version = local_version,
 		remote_version = remote_version, html_url = release.html_url,
-		data = main, i18n = i18n_package
+		packages = assets
 	}
 end
 
-function to_install_self(id, force)
-	if not id or not id:match("^[%w_-]+$") then return {code = 1} end
+function to_install_self(id, force, packages)
+	if not id or not id:match("^[%w_-]+$") or type(packages) ~= "table" or #packages == 0 then return {code = 1} end
 	local dir = "/tmp/" .. appname .. "_luci_update." .. id
 	local manager = sys.call("command -v apk >/dev/null 2>&1") == 0 and "apk" or "opkg"
 	local extension = manager == "apk" and ".apk" or ".ipk"
 	local status_dir = "/www/luci-static/resources/" .. appname .. "-update"
 	local status = status_dir .. "/" .. id .. ".json"
-	fs.mkdir(dir)
+	if not fs.mkdir(dir) then return {code = 1} end
 	fs.mkdir(status_dir)
-	exec("/bin/mv", {"/tmp/" .. appname .. "_download." .. id .. "1", dir .. "/luci-app-" .. appname .. extension})
-	exec("/bin/mv", {"/tmp/" .. appname .. "_download." .. id .. "2", dir .. "/luci-i18n-" .. appname .. "-zh-cn" .. extension})
+	for part, package in ipairs(packages) do
+		local name = type(package) == "table" and package.package_name
+		if type(name) ~= "string" or not name:match("^luci%-[a-z0-9%-]+$") then
+			remove(dir)
+			return {code = 1}
+		end
+		local file = "/tmp/" .. appname .. "_download." .. id .. "." .. part
+		local target = dir .. "/" .. name .. extension
+		if not fs.rename(file, target) then
+			remove(dir)
+			return {code = 1, error = i18n.translate("File verification failed.")}
+		end
+	end
 	local script = dir .. "/luci_update.sh"
 	if exec("/bin/cp", {"/usr/share/" .. appname .. "/luci_update.sh", script}) ~= 0 then
 		remove(dir)
@@ -1724,6 +1798,27 @@ function set_default_cbi()
 			end
 			self:append(obj)
 			return obj
+		end
+
+		local lang = uci:get("luci", "main", "lang") or "auto"
+		if lang == "auto" then
+			local http = require "luci.http"
+			local aclang = http.getenv("HTTP_ACCEPT_LANGUAGE") or ""
+			for lpat in aclang:gmatch("[%w-]+") do
+				lpat = lpat and lpat:gsub("-", "_")
+				if uci:get("luci", "languages", lpat) then
+					lang = lpat
+					break
+				end
+				lpat = lpat and lpat:lower()
+				if uci:get("luci", "languages", lpat) then
+					lang = lpat
+					break
+				end
+			end
+			if lang ~= "auto" and lang ~= uci:get(c_config, "@global[0]", "auto_lang") then
+				sh_uci_set(c_config, "@global[0]", "auto_lang", lang, true)
+			end
 		end
 	end
 	if true then
@@ -2168,7 +2263,8 @@ function fetch_cert_sha256(host, port, sni, timeout, http3)
 			timeout, host, port, sni
 		)
 	end
-	local out = trim(sys.exec(cmd))
+	local _, result = exec_call_as_direct(cmd)
+	local out = trim(result or "")
 	local fp = out:match("^([0-9a-fA-F]+)")
 	if not fp or fp:lower():match("^e3b0c44298fc1c149afbf4c8996fb924") then
 		return ""

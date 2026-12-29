@@ -2112,9 +2112,6 @@ msgstr "【%s】 ошибка процесса %s, этот прозрачный
 msgid "Analyzing the node configuration of the Socks service..."
 msgstr "Анализ конфигурации сервера для SOCKS-сервиса..."
 
-msgid "Log file is too long, clear it!"
-msgstr "Файл журнала слишком большой, выполняется очистка!"
-
 msgid "The task is currently running automatically as a scheduled task; no reconfiguration of the scheduled task is required."
 msgstr "Задача уже выполняется автоматически по расписанию, повторная настройка не требуется."
 
@@ -2433,20 +2430,8 @@ msgstr "Обновление [%s]"
 msgid "Matching node:"
 msgstr "Найденный сервер:"
 
-msgid "First Matching node:"
-msgstr "Первый подходящий сервер:"
-
-msgid "Second Matching node:"
-msgstr "Второй подходящий сервер:"
-
-msgid "Third Matching node:"
-msgstr "Третий подходящий сервер:"
-
-msgid "Fourth Matching node:"
-msgstr "Четвёртый подходящий сервер:"
-
-msgid "Fifth Matching node:"
-msgstr "Пятый подходящий сервер:"
+msgid "Matching node (priority %d):"
+msgstr "Подходящий сервер (приоритет %d):"
 
 msgid "Unable to find the best matching node, now replaced with:"
 msgstr "Не удалось найти наилучший сервер, текущая замена:"

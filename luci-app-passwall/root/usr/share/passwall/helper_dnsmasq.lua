@@ -75,7 +75,7 @@ function restart(var)
 	local LOG = var["-LOG"]
 	sys.call("/etc/init.d/dnsmasq restart >/dev/null 2>&1")
 	if LOG == "1" then
-		api.log("重启 dnsmasq 服务")
+		api.log(0, api.i18n.translate("Restart dnsmasq service."))
 	end
 end
 
@@ -106,7 +106,7 @@ function logic_restart(var)
 		os.exit(1)
 	end
 	if LOG == "1" then
-		api.log("重启 dnsmasq 服务")
+		api.log(0, api.i18n.translate("Restart dnsmasq service."))
 	end
 end
 
@@ -186,6 +186,7 @@ function add_rule(var)
 	local NFTFLAG = var["-NFTFLAG"]
 	local CACHE_PATH = api.CACHE_PATH
 	local CACHE_FLAG = "dnsmasq_" .. FLAG
+	local BYPASS_NODE = api.get_cache_var("BYPASS_NODE") or "1"
 	local CACHE_DNS_PATH = CACHE_PATH .. "/" .. CACHE_FLAG
 	local CACHE_TEXT_FILE = CACHE_DNS_PATH .. ".txt"
 	local USE_CHINADNS_NG = "0"
@@ -361,7 +362,7 @@ function add_rule(var)
 			end
 			new_rules = new_rules .. api.md5_string(domains)
 		end
-		return TMP_DNSMASQ_PATH .. DNSMASQ_CONF_FILE .. DEFAULT_DNS .. LOCAL_DNS .. TUN_DNS .. USE_DEFAULT_DNS .. CHINADNS_DNS .. USE_DIRECT_LIST .. USE_PROXY_LIST .. USE_BLOCK_LIST .. USE_GFW_LIST .. CHN_LIST .. DEFAULT_PROXY_MODE .. NO_PROXY_IPV6 .. address_md5 .. new_rules .. NFTFLAG
+		return TMP_DNSMASQ_PATH .. DNSMASQ_CONF_FILE .. DEFAULT_DNS .. LOCAL_DNS .. TUN_DNS .. USE_DEFAULT_DNS .. CHINADNS_DNS .. USE_DIRECT_LIST .. USE_PROXY_LIST .. USE_BLOCK_LIST .. USE_GFW_LIST .. CHN_LIST .. DEFAULT_PROXY_MODE .. NO_PROXY_IPV6 .. address_md5 .. new_rules .. NFTFLAG .. BYPASS_NODE
 	end
 
 	local dnsmasq_default_dns
@@ -434,9 +435,9 @@ function add_rule(var)
 					set_domain_address(line, "")
 				end)
 				if code == 0 then
-					log("  - 解析[屏蔽列表] Geosite 到屏蔽域名表(blocklist)完成")
+					log(2, api.i18n.translatef("Parsed Geosite entries from [%s] into %s.", api.i18n.translate("Block List"), "blocklist"))
 				else
-					log("  - 解析[屏蔽列表] Geosite 到屏蔽域名表(blocklist)失败！[" .. out .. "]")
+					log(2, api.i18n.translatef("Failed to parse Geosite entries from [%s] into %s: %s", api.i18n.translate("Block List"), "blocklist", out))
 					GEO_SUCCESS = false
 				end
 			end
@@ -460,14 +461,14 @@ function add_rule(var)
 					if api.vps_domain_exclude(address) then return end
 					if datatypes.hostname(address) then
 						set_domain_dns(address, fwd_dns)
-						set_domain_ipset(address, table.concat(sets, ","))
+						if BYPASS_NODE ~= "0" then set_domain_ipset(address, table.concat(sets, ",")) end
 					end
 				end
 				api.uci_foreach_c("nodes", function(t)
 					process_address(t.address)
 					process_address(t.download_address)
 				end)
-				log(string.format("  - 节点列表中的域名(vpslist)：%s", fwd_dns or "默认"))
+				log(2, api.i18n.translatef("Node domains (vpslist): %s", fwd_dns or api.i18n.translate("Default")))
 			end
 		end
 
@@ -500,7 +501,7 @@ function add_rule(var)
 						end
 					end
 					f:close()
-					log(string.format("  - 域名白名单(whitelist)：%s", fwd_dns or "默认"))
+					log(2, api.i18n.translatef("Direct domains (whitelist): %s", fwd_dns or api.i18n.translate("Default")))
 				end
 				if USE_GEOVIEW == "1" and geosite_arg ~= "" then
 					local code, out = foreach_geosite(geosite_arg, function(line)
@@ -509,9 +510,9 @@ function add_rule(var)
 						set_domain_ipset(line, table.concat(sets, ","))
 					end)
 					if code == 0 then
-						log("  - 解析[直连列表] Geosite 到域名白名单(whitelist)完成")
+						log(2, api.i18n.translatef("Parsed Geosite entries from [%s] into %s.", api.i18n.translate("Direct List"), "whitelist"))
 					else
-						log("  - 解析[直连列表] Geosite 到域名白名单(whitelist)失败！[" .. out .. "]")
+						log(2, api.i18n.translatef("Failed to parse Geosite entries from [%s] into %s: %s", api.i18n.translate("Direct List"), "whitelist", out))
 						GEO_SUCCESS = false
 					end
 				end
@@ -558,7 +559,7 @@ function add_rule(var)
 						end
 					end
 					f:close()
-					log(string.format("  - 代理域名表(blacklist)：%s", fwd_dns or "默认"))
+					log(2, api.i18n.translatef("Proxy domains (blacklist): %s", fwd_dns or api.i18n.translate("Default")))
 				end
 				if USE_GEOVIEW == "1" and geosite_arg ~= "" then
 					local code, out = foreach_geosite(geosite_arg, function(line)
@@ -570,9 +571,9 @@ function add_rule(var)
 						set_domain_ipset(line, table.concat(sets, ","))
 					end)
 					if code == 0 then
-						log("  - 解析[代理列表] Geosite 到代理域名表(blacklist)完成")
+						log(2, api.i18n.translatef("Parsed Geosite entries from [%s] into %s.", api.i18n.translate("Proxy List"), "blacklist"))
 					else
-						log("  - 解析[代理列表] Geosite 到代理域名表(blacklist)失败！[" .. out .. "]")
+						log(2, api.i18n.translatef("Failed to parse Geosite entries from [%s] into %s: %s", api.i18n.translate("Proxy List"), "blacklist", out))
 						GEO_SUCCESS = false
 					end
 				end
@@ -614,7 +615,7 @@ function add_rule(var)
 						end
 					end
 					f:close()
-					log(string.format("  - 防火墙域名表(gfwlist)：%s", fwd_dns or "默认"))
+					log(2, api.i18n.translatef("Blocked domains (gfwlist): %s", fwd_dns or api.i18n.translate("Default")))
 				end
 			end
 		end
@@ -659,7 +660,7 @@ function add_rule(var)
 						end
 					end
 					f:close()
-					log(string.format("  - 中国域名表(chnlist)：%s", fwd_dns or "默认"))
+					log(2, api.i18n.translatef("China domains (chnlist): %s", fwd_dns or api.i18n.translate("Default")))
 				end
 			end
 		end
@@ -710,15 +711,15 @@ function add_rule(var)
 				end
 				if target == "_default" then target = node.default_node or "_direct" end
 				if target ~= "_direct" and target ~= "_blackhole" then
-					log(string.format("  - Sing-Box/Xray分流规则(%s)：%s", s.remarks, TUN_DNS or "默认"))
+					log(2, api.i18n.translatef("Sing-Box/Xray shunt rule (%s): %s", s.remarks, TUN_DNS or api.i18n.translate("Default")))
 				end
 			end)
 			if USE_GEOVIEW == "1" and #geosite > 0 then
 				local code, err = foreach_geosite(table.concat(geosite, ","), add_domain)
 				if code == 0 then
-					log("  - 解析[分流节点] Geosite 完成")
+					log(2, api.i18n.translate("Parsed Geosite entries for the shunt node."))
 				else
-					log("  - 解析[分流节点] Geosite 失败！[" .. err .. "]")
+					log(2, api.i18n.translatef("Failed to parse Geosite entries for the shunt node: %s", err))
 					GEO_SUCCESS = false
 				end
 			end
@@ -774,7 +775,7 @@ function add_rule(var)
 		f_out:write(new_text)
 		f_out:close()
 	else
-		log("  - 从缓存加载 Dnsmasq 域名分流规则。")
+		log(2, api.i18n.translate("Loading Dnsmasq domain routing rules from cache."))
 	end
 
 	if USE_CHINADNS_NG == "0" then
@@ -805,7 +806,7 @@ function add_rule(var)
 			tinsert(conf_lines, "no-poll")
 			tinsert(conf_lines, "no-resolv")
 			if USE_CHINADNS_NG == "0" then
-				log(string.format("  - 默认：%s", dnsmasq_default_dns))
+				log(2, api.i18n.translatef("Default: %s", dnsmasq_default_dns))
 			end
 
 			if FLAG == "default" then
@@ -823,7 +824,7 @@ function add_rule(var)
 	end
 
 	if USE_CHINADNS_NG == "0" then
-		log("  - PassWall必须依赖于Dnsmasq，如果你自行配置了错误的DNS流程，将会导致域名(直连/代理)分流失效！！！")
+		log(2, api.i18n.translate("PassWall requires Dnsmasq. Incorrect DNS settings can break domain routing for direct and proxied traffic."))
 	end
 end
 

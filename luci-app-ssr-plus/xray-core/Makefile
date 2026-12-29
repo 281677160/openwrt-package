@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=xray-core
 PKG_VERSION:=26.11.9
-PKG_RELEASE:=6
+PKG_RELEASE:=7
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/XTLS/Xray-core/tar.gz/v$(PKG_VERSION)?
@@ -33,6 +33,10 @@ GO_PKG_LDFLAGS_X:= \
 
 include $(INCLUDE_DIR)/package.mk
 include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk
+
+# Xray is a standalone executable. Staging its Go sources can copy stale
+# dependency symlinks back into the same import path on incremental builds.
+Build/InstallDev:=
 
 # Cronet's native archives contain LLVM bitcode. Use its matching linker while
 # retaining OpenWrt's target GCC, sysroot, ABI flags and C runtime.
@@ -86,11 +90,21 @@ ifeq ($(GO_ARCH),arm64)
 endif
 
 # UPX cannot pack LoongArch ELF files.
-# Keep Go's output intact and let the .built stamp guard the packed copy.
+# Reuse the packed copy across reconfiguration when Go produces identical bytes.
+XRAY_UPX:=$(if $(and $(UPX_HOST_MK),$(filter-out loong64,$(GO_ARCH))),$(STAGING_DIR_HOST)/bin/upx)
 define Build/Install
 	$(INSTALL_DIR) $(PKG_BUILD_DIR)/.upx
-	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/main $(PKG_BUILD_DIR)/.upx/xray
-	$(if $(and $(UPX_HOST_MK),$(filter-out loong64,$(GO_ARCH))),$(STAGING_DIR_HOST)/bin/upx --lzma --best $(PKG_BUILD_DIR)/.upx/xray)
+	set -e; cd $(PKG_BUILD_DIR)/.upx; \
+		src="$(GO_PKG_BUILD_BIN_DIR)/main"; \
+		if [ -f xray ] && [ -f sha256sums ] && \
+			sha256sum "$$$$src" $(XRAY_UPX) xray | cmp -s - sha256sums; then \
+			echo "xray-core: reusing cached binary"; \
+		else \
+			$(INSTALL_BIN) "$$$$src" xray.tmp; \
+			$(if $(XRAY_UPX),$(XRAY_UPX) --lzma --best xray.tmp;) \
+			mv -f xray.tmp xray; \
+			sha256sum "$$$$src" $(XRAY_UPX) xray > sha256sums; \
+		fi
 endef
 
 # Go's -s -w flags strip the binary before UPX; do not strip it again.

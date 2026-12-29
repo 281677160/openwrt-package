@@ -1854,6 +1854,56 @@ local function truncate_nodes(group)
 	uci_save(true)
 end
 
+local function match_priority(old, node)
+	if old.group ~= node.group then return end
+	local same_remarks = old.remarks and old.remarks == node.remarks
+	if old.address and old.address == node.address then
+		if old.port and node.port and tostring(old.port) == tostring(node.port) then
+			if old.type and old.type == node.type then
+				-- First priority: type + remarks + address + port + group
+				if same_remarks then return 1 end
+				-- Second priority: type + address + port + group
+				return 2
+			end
+			-- Third priority: address + port + group
+			return 3
+		end
+		-- Fourth priority: address + group
+		return 4
+	end
+	-- Fifth priority: remarks + group
+	if same_remarks then return 5 end
+end
+
+-- Field weights for breaking ties by identity, routing and protocol.
+-- Scores add up. Each key field must outweigh all secondary fields combined.
+local match_fields = {
+	-- User and authentication details
+	uuid = 3, username = 3, password = 3, hysteria_auth_password = 3, hysteria2_auth_password = 3,
+	snell_psk = 3, wireguard_public_key = 3, reality_publicKey = 3, masque_warp_public_key = 3,
+	-- Paths and service names
+	ws_path = 3, http_path = 3, xhttp_path = 3, httpupgrade_path = 3,
+	tcp_guise_http_path = 3, grpc_serviceName = 3, masque_path = 3,
+	-- Request hosts and SNI
+	ws_host = 3, http_host = 3, xhttp_host = 3, httpupgrade_host = 3,
+	tcp_guise_http_host = 3, tls_serverName = 3,
+	-- Protocol and transport (secondary)
+	protocol = 1, transport = 1
+}
+
+local function match_score(old, node)
+	local score = 0
+	for key, weight in pairs(match_fields) do
+		local a, b = old[key], node[key]
+		-- Compare UCI lists by value.
+		if type(a) == "table" and type(b) == "table" then
+			a, b = table.concat(a, "\0"), table.concat(b, "\0")
+		end
+		if a and a ~= "" and a == b then score = score + weight end
+	end
+	return score
+end
+
 local function select_node(nodes, config, parentConfig)
 	local log_level = 1
 	if parentConfig then
@@ -1891,83 +1941,43 @@ local function select_node(nodes, config, parentConfig)
 				end
 			end
 		end
-		-- First priority: Type + Notes + IP + Port + Group
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.type and config.currentNode.remarks and config.currentNode.address and config.currentNode.port then
-					if node.type and node.remarks and node.address and node.port then
-						if node.type == config.currentNode.type and node.remarks == config.currentNode.remarks and (node.address .. ':' .. node.port == config.currentNode.address .. ':' .. config.currentNode.port) and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log(log_level, i18n.translatef("Update [%s]", config.remarks) .. " " .. i18n.translatef("First Matching node:") .. " " .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
+		if not server and config.currentNode.protocol == "_custom" then
+			for _, node in ipairs(nodes) do
+				if node.type == config.currentNode.type and node.protocol == "_custom" and
+					node.group == config.currentNode.group and node.remarks == config.currentNode.remarks then
+					server = node[".name"]
+					break
 				end
 			end
 		end
-		-- Second priority: Type + IP + Port + Group
+		-- Lower priority numbers win. Score only ties and keep the first node on equal scores.
 		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.type and config.currentNode.address and config.currentNode.port then
-					if node.type and node.address and node.port then
-						if node.type == config.currentNode.type and (node.address .. ':' .. node.port == config.currentNode.address .. ':' .. config.currentNode.port) and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log(log_level, i18n.translatef("Update [%s]", config.remarks) .. " " .. i18n.translatef("Second Matching node:") .. " " .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
+			local old = config.currentNode
+			local best, priority, score
+			for _, node in ipairs(nodes) do
+				local level = match_priority(old, node)
+				if level and (not priority or level < priority) then
+					best, priority, score = node, level, nil
+				elseif level and level == priority then
+					score = score or match_score(old, best)
+					local candidate_score = match_score(old, node)
+					if candidate_score > score then
+						best, score = node, candidate_score
 					end
 				end
 			end
-		end
-		-- Third priority: IP + Port + Group
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.address and config.currentNode.port then
-					if node.address and node.port then
-						if node.address .. ':' .. node.port == config.currentNode.address .. ':' .. config.currentNode.port and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log(log_level, i18n.translatef("Update [%s]", config.remarks) .. " " .. i18n.translatef("Third Matching node:") .. " " .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
+			if best then
+				if config.log == nil or config.log == true then
+					log(log_level, i18n.translatef("Update [%s]", config.remarks) .. " " .. i18n.translatef("Matching node (priority %d):", priority) .. " " .. best.remarks)
 				end
+				server = best[".name"]
 			end
 		end
-		-- Fourth priority: IP + Group
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.address then
-					if node.address then
-						if node.address == config.currentNode.address and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log(log_level, i18n.translatef("Update [%s]", config.remarks) .. " " .. i18n.translatef("Fourth Matching node:") .. " " .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
-				end
-			end
-		end
-		-- Fifth priority: remarks + Group
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.remarks then
-					if node.remarks then
-						if node.remarks == config.currentNode.remarks and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log(log_level, i18n.translatef("Update [%s]", config.remarks) .. " " .. i18n.translatef("Fifth Matching node:") .. " " .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
+		if not server and config.currentNode.protocol == "_custom" then
+			for _, node in ipairs(nodes) do
+				if node.type == config.currentNode.type and node.protocol == "_custom" and node.group == config.currentNode.group then
+					server = node[".name"]
+					break
 				end
 			end
 		end
@@ -2076,7 +2086,7 @@ local function update_node(manual)
 				end
 			end
 			local node_type = vv.type
-			if node_type == "Xray" or node_type == "sing-box" then
+			if (node_type == "Xray" or node_type == "sing-box") and vv.protocol ~= "_custom" then
 				-- Node domain resolution for sing-box and Xray.
 				if domain_resolver and domain_resolver ~= "" and domain_resolver ~= "disable" then
 					values.domain_resolver = domain_resolver
@@ -2120,9 +2130,15 @@ local function update_node(manual)
 	end
 	if next(CONFIG) then
 		local nodes = {}
+		nodes_table = {}
 		uci_foreach("nodes", function(node)
 			nodes[#nodes + 1] = node
 		end)
+		for _, node in ipairs(api.get_valid_nodes()) do
+			if node.node_type == "normal" then
+				nodes_table[#nodes_table + 1] = node
+			end
+		end
 
 		for _, config in pairs(CONFIG) do
 			if config.currentNodes and #config.currentNodes > 0 then
@@ -2145,6 +2161,38 @@ local function update_node(manual)
 	return true
 end
 
+local function parse_xray_json(raw)
+	if #raw > 2097152 then return nil end
+	local path = api.trim(luci.sys.exec("mktemp /tmp/passwall2-xray-json.XXXXXX") or "")
+	-- Hardened against mktemp returning an error string, matching util_xray.lua.
+	if not path:match("^/tmp/passwall2%-xray%-json%.[%w]+$") then return nil end
+	local nodes
+	local written = fs.writefile(path, raw)
+	if written == true or written == #raw then
+		local assets = uci_get("@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"
+		local core = api.get_app_path("xray")
+		local rc, output = api.exec_call("ucode /usr/share/passwall2/xray_json.uc parse " .. luci.util.shellquote(path) .. " " .. luci.util.shellquote(assets) .. " " .. luci.util.shellquote(core) .. " 2>/dev/null")
+		if rc == 0 then nodes = jsonParse(output) end
+	end
+	fs.unlink(path)
+	return nodes
+end
+
+-- A complete Xray client profile (or an array of them) must bypass the Clash/YAML
+-- converter, because JSON is also valid YAML and would otherwise be discarded.
+local function is_xray_json_document(raw)
+	if not raw or not raw:match("^%s*[%[{]") then return false end
+	local ok, document = pcall(jsonParse, raw)
+	if not ok or type(document) ~= "table" then return false end
+	if document.outbounds then return true end
+	return type(document[1]) == "table" and document[1].outbounds ~= nil
+end
+
+local function prepare_subscription(raw, group, auto_dns)
+	if is_xray_json_document(raw) then return raw end
+	return parseClashNode(raw, group, auto_dns)
+end
+
 local function parse_link(raw, add_mode, group, sub_cfg)
 	if raw and #raw > 0 then
 		local cfgid
@@ -2154,8 +2202,19 @@ local function parse_link(raw, add_mode, group, sub_cfg)
 		local keyword_filter = add_mode == "2" and prepare_keyword_filter(sub_cfg)
 		local nodes, szType
 		local node_list = {}
-		-- ssd appear to be in this format, starting with ssd://.
-		if raw:find('ssd://') then
+		if raw:match("^%s*[%[{]") then
+			nodes = has_xray and parse_xray_json(raw) or nil
+			if type(nodes) ~= "table" or #nodes == 0 then
+				log(2, i18n.translatef("Unable to import Xray JSON subscription [%s]. Existing nodes are retained.", group))
+				return {}
+			end
+			szType = "xray-json"
+			for _, node in ipairs(nodes) do
+				node.add_mode = add_mode
+				node.group = group
+			end
+		elseif raw:find('ssd://') then
+			-- ssd appear to be in this format, starting with ssd://.
 			szType = 'ssd'
 			local nEnd = select(2, raw:find('ssd://'))
 			nodes = base64Decode(raw:sub(nEnd + 1, #raw))
@@ -2181,14 +2240,15 @@ local function parse_link(raw, add_mode, group, sub_cfg)
 			end
 		end
 
-		function nodeFilter(node)
+		local function nodeFilter(node)
 			if node then
 				if node.error_msg then
 					log(2, i18n.translatef("Discard node: %s, Reason:", node.remarks) .. " " .. node.error_msg)
 				elseif not node.type then
 					log(2, i18n.translatef("Discard node: %s, Reason:", node.remarks) .. " " .. i18n.translatef("No usable binary was found."))
-				elseif (add_mode == "2" and is_filter_keyword(keyword_filter, node.remarks)) or not node.address or node.remarks == "NULL" or node.address == "127.0.0.1" or
-						(not datatypes.hostname(node.address) and not (api.is_ip(node.address))) then
+				elseif (add_mode == "2" and is_filter_keyword(keyword_filter, node.remarks)) or node.remarks == "NULL" or
+						(node.protocol ~= "_custom" and (not node.address or node.address == "127.0.0.1" or
+						(not datatypes.hostname(node.address) and not (api.is_ip(node.address))))) then
 					log(2, i18n.translatef("Discard filter nodes: %s type node %s", node.type, node.remarks))
 				else
 					tinsert(node_list, node)
@@ -2197,6 +2257,11 @@ local function parse_link(raw, add_mode, group, sub_cfg)
 					get_subscribe_info(cfgid, node.remarks)
 				end
 			end
+		end
+
+		if szType == "xray-json" then
+			for _, node in ipairs(nodes) do nodeFilter(node) end
+			nodes = {}
 		end
 
 		for _, v in ipairs(nodes) do
@@ -2295,7 +2360,7 @@ local execute = function()
 					local raw_data = api.trim(stdout)
 					local auto_dns = value.domain_resolver == nil or value.domain_resolver == ""
 					local resolver
-					raw_data, resolver = parseClashNode(raw_data, remark, auto_dns)
+					raw_data, resolver = prepare_subscription(raw_data, remark, auto_dns)
 					if auto_dns and resolver then
 						-- Only enrich this run's sub_cfg; keep the subscription's Auto setting.
 						value.domain_resolver = resolver.domain_resolver
@@ -2315,7 +2380,7 @@ local execute = function()
 					local parsed_nodes = parse_link(raw_data, "2", remark, value)
 					if auto_dns and resolver and resolver.nodes then
 						for _, node in ipairs(parsed_nodes) do
-							local dns = resolver.nodes[node.address:lower():gsub("%.$", "")]
+							local dns = node.address and resolver.nodes[node.address:lower():gsub("%.$", "")]
 							if dns and (node.type == "Xray" or node.type == "sing-box") then
 								node.domain_resolver = dns.domain_resolver
 								node.domain_resolver_dns = dns.domain_resolver_dns
@@ -2396,7 +2461,7 @@ elseif arg[1] == "add" then
 	local f = assert(io.open("/tmp/links.conf", 'r'))
 	local raw = f:read('*all')
 	f:close()
-	raw = parseClashNode(raw, arg[2])
+	raw = prepare_subscription(raw, arg[2])
 	parse_link(raw, "1", arg[2])
 	if update_node(1) then uci_save(true) end
 	luci.sys.call("rm -f /tmp/links.conf")

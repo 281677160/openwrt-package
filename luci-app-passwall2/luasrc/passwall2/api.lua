@@ -670,15 +670,32 @@ function get_node_name(node_id)
 	end
 	if e then
 		if e.type and e.remarks then
-			if e.protocol and (e.protocol == "_balancing" or e.protocol == "_shunt" or e.protocol == "_iface") then
+			if e.protocol and (e.protocol == "_balancing" or e.protocol == "_shunt" or e.protocol == "_iface" or e.protocol == "_custom") then
 				local type_name = e.type
 				if e.type == "sing-box" then type_name = "Sing-Box" end
-				local remark = "%s：[%s] " % {type_name .. " " .. i18n.translatef(e.protocol), e.remarks}
+				local protocol = e.protocol == "_custom" and "JSON" or i18n.translatef(e.protocol)
+				local remark = "%s：[%s] " % {type_name .. " " .. protocol, e.remarks}
 				return remark
 			end
 		end
 	end
 	return ""
+end
+
+function is_xray_custom_config(value)
+	if type(value) ~= "string" or value == "" or #value > 2097152 then return false end
+	local ok, config = pcall(jsonc.parse, value)
+	if not ok or type(config) ~= "table" or type(config.outbounds) ~= "table" or
+		type(config.outbounds[1]) ~= "table" or type(config.inbounds) ~= "table" or
+		config.api or config.metrics or config.reverse or config.services then
+		return false
+	end
+	local counts = { socks = 0, http = 0 }
+	for _, inbound in ipairs(config.inbounds) do
+		if type(inbound) ~= "table" or not counts[inbound.protocol] then return false end
+		counts[inbound.protocol] = counts[inbound.protocol] + 1
+	end
+	return counts.socks == 1 and counts.http <= 1
 end
 
 function get_valid_nodes()
@@ -691,6 +708,18 @@ function get_valid_nodes()
 		if e.type and e.remarks then
 			local type_name = e.type
 			if e.type == "sing-box" then type_name = "Sing-Box" end
+			if e.protocol == "_custom" then
+				if e.type == "Xray" and is_xray_custom_config(e.custom_config) then
+					e.remark = trim("%s：[%s]" % {"Xray JSON", e.remarks})
+					e.node_type = "normal"
+					if not e.group or e.group == "" then
+						default_nodes[#default_nodes + 1] = e
+					else
+						other_nodes[#other_nodes + 1] = e
+					end
+				end
+				return
+			end
 			if e.protocol and (e.protocol == "_balancing" or e.protocol == "_shunt" or e.protocol == "_iface" or e.protocol == "_urltest") then
 				e["remark"] = trim("%s：[%s]" % {type_name .. " " .. i18n.translatef(e.protocol), e.remarks})
 				e["node_type"] = "special"
@@ -769,7 +798,7 @@ function get_node_list()
 		end
 	end)
 	for k, e in ipairs(get_valid_nodes()) do
-		if e.node_type == "normal" then
+		if e.node_type == "normal" and e.protocol ~= "_custom" then
 			node_list.normal_list[#node_list.normal_list + 1] = {
 				id = e[".name"],
 				remark = e["remark"],
@@ -822,6 +851,8 @@ function get_node_remarks(n)
 					protocol = "AnyTLS"
 				elseif protocol == "ssh" then
 					protocol = "SSH"
+				elseif protocol == "_custom" then
+					protocol = "JSON"
 				else
 					protocol = protocol:gsub("^%l",string.upper)
 				end
@@ -918,20 +949,15 @@ function get_transparent_proxy_support()
 		return modules:find("\n" .. name .. " ", 1, true) ~= nil
 	end
 
-	local function detect_backends(available)
-		local nft = available("nft_redir", "NFT_REDIR") and available("nft_tproxy", "NFT_TPROXY")
-		local iptables = available("xt_REDIRECT", "NETFILTER_XT_TARGET_REDIRECT") and available("xt_TPROXY", "NETFILTER_XT_TARGET_TPROXY")
-		return nft, iptables
-	end
-
-	local nft, iptables = detect_backends(loaded)
-	local has_tproxy = nft or iptables
-	-- Preserve IPv6 option visibility when the loaded modules satisfy the old checks.
-	if has_tproxy and (loaded("ip6table_mangle") or loaded("nft_tproxy")) then
+	local nft = loaded("nft_redir") and loaded("nft_tproxy")
+	local ipt = loaded("xt_REDIRECT") and loaded("xt_TPROXY")
+	if (nft or ipt) and (loaded("ip6table_mangle") or loaded("nft_tproxy")) then
 		return true, true
 	end
+
+	-- Keep both options visible when built-in kernel support cannot be verified.
 	if not fs.access("/proc/config.gz") then
-		return has_tproxy, false
+		return true, true
 	end
 
 	local config = "\n" .. (sys.exec("zcat /proc/config.gz 2>/dev/null") or "") .. "\n"
@@ -939,10 +965,14 @@ function get_transparent_proxy_support()
 		return loaded(module_name) or config:find("\nCONFIG_" .. config_name .. "=y\n", 1, true) ~= nil
 	end
 
-	nft, iptables = detect_backends(available)
-	local has_ipv6 = (nft and (loaded("nft_tproxy") or available("nf_tproxy_ipv6", "NF_TPROXY_IPV6"))) or (iptables and available("ip6table_mangle", "IP6_NF_MANGLE"))
+	nft = nft or (available("nft_redir", "NFT_REDIR") and available("nft_tproxy", "NFT_TPROXY"))
+	ipt = ipt or (available("xt_REDIRECT", "NETFILTER_XT_TARGET_REDIRECT")
+		and available("xt_TPROXY", "NETFILTER_XT_TARGET_TPROXY"))
 
-	return nft or iptables, has_ipv6
+	local has_ipv6 = (nft and (loaded("nft_tproxy") or available("nf_tproxy_ipv6", "NF_TPROXY_IPV6")))
+		or (ipt and available("ip6table_mangle", "IP6_NF_MANGLE"))
+
+	return nft or ipt, has_ipv6
 end
 
 function clone(org)
@@ -1621,7 +1651,7 @@ function get_version()
 	if version == "" then
 		version = trim(sys.exec("opkg list-installed luci-app-passwall2 2>/dev/null | awk '{print $3}'") or "")
 		if version == "" then
-			version = trim(sys.exec("apk list luci-app-passwall2 2>/dev/null | awk '/installed/ {print $1}' | cut -d'-' -f4-") or "")
+			version = trim(sys.exec("apk --no-network list --installed luci-app-passwall2 2>/dev/null | awk '{print $1}' | cut -d'-' -f4-") or "")
 		end
 		if version ~= "" then
 			fs.mkdirr(CACHE_PATH)
@@ -2116,7 +2146,7 @@ local normal_nodes = {}
 function get_batch_nodes(node)
 	if #normal_nodes == 0 then
 		for k, e in ipairs(get_valid_nodes()) do
-			if e.node_type == "normal" and (not e.chain_proxy or e.chain_proxy == "") then
+			if e.node_type == "normal" and e.protocol ~= "_custom" and (not e.chain_proxy or e.chain_proxy == "") then
 				normal_nodes[#normal_nodes + 1] = {
 					id = e[".name"],
 					remarks = e["remarks"],
@@ -2199,7 +2229,8 @@ function fetch_cert_sha256(host, port, sni, timeout)
 		"| sha256sum 2>/dev/null",
 		timeout, host, port, sni
 	)
-	local out = trim(sys.exec(cmd))
+	local _, result = exec_call_as_gid(cmd, DIRECT_GID)
+	local out = trim(result or "")
 	local fp = out:match("^([0-9a-fA-F]+)")
 	if not fp or fp:lower():match("^e3b0c44298fc1c149afbf4c8996fb924") then
 		return ""
