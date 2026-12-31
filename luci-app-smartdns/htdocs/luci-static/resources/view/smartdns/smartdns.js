@@ -481,8 +481,17 @@ function addServerOptions(s, owner) {
 	// mark
 	o = s.taboption("advanced", form.Value, "set_mark", _("Marking Packets"),
 		_("Set mark on packets."))
-	o.datatype = "uinteger"
 	o.modalonly = true;
+	o.validate = function (section_id, value) {
+		if (value === "")
+			return true;
+		if (!(/^(0[xX][0-9a-fA-F]+|[0-9]+)$/).test(value))
+			return _("Mark format error, must be decimal or 0x hex.");
+		var num = Number(value);
+		if (!isFinite(num) || num < 0 || num > 0xffffffff)
+			return _("Mark value out of range (0 - 0xffffffff).");
+		return true;
+	};
 
 	// use proxy
 	o = s.taboption("advanced", form.Flag, "use_proxy", _("Use Proxy"),
@@ -524,7 +533,7 @@ function addServerOptions(s, owner) {
 var addressLine = /^\s*address\s+\/([^\/\s:#]+)\/([0-9a-fA-F.:,]+)\s*$/;
 
 function isAddressList(value) {
-	return value.split(',').every(function (ip) { return /^(\d{1,3}(\.\d{1,3}){3}|[0-9a-fA-F]*:[0-9a-fA-F:.]*)$/.test(ip) });
+	return value.split(',').every(function (ip) { return (/^(\d{1,3}(\.\d{1,3}){3}|[0-9a-fA-F]*:[0-9a-fA-F:.]*)$/).test(ip) });
 }
 
 // The "address /domain/ip" lines are rows of a table, every other line stays where it is.
@@ -689,7 +698,7 @@ function matchSummary(section_id, status, forwarding) {
 	var file, count, devices;
 
 	if (isForwarding(section_id)) {
-		count = forwarding.split('\n').filter(function (line) { return /^\s*[^#\s]/.test(line) }).length;
+		count = forwarding.split('\n').filter(function (line) { return (/^\s*[^#\s]/).test(line) }).length;
 		file = get('forwarding_domain_set_file');
 		return _('Domains: %s').format([count || (file ? null : 0), file && basename(file)].filter(function (v) { return v != null }).join(', '));
 	}

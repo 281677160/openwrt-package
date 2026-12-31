@@ -6,14 +6,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=smartdns
-PKG_VERSION:=48.5
+PKG_VERSION:=48.5.20261230
 PKG_RELEASE:=1
 
-PKG_SOURCE_VERSION:=2cfe33407d6effb547759c97b775940f0407ff96
+PKG_SOURCE_VERSION:=f63f22d8d9c534455e49e6317c3c98667ee770a0
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_SOURCE_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/pymumu/smartdns/tar.gz
 PKG_SOURCE_URL_FILE:=$(PKG_SOURCE_VERSION)
-PKG_HASH:=5916b9c28a3e59bfcdbd71f798bda531234313bae3cb65fa05e59b26dbc2335d
+PKG_HASH:=20696b359ca2b71f768a746d12e008489baeaa50d7e5b3118d4c20b88a537c98
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_SOURCE_VERSION)
 
 SMARTDNS_WEBUI_SOURCE_VERSION:=67605469753e20aec4aab355e69e8b8d9398c9b9
@@ -30,9 +30,14 @@ PKG_BUILD_PARALLEL:=1
 
 # node compile is slow, so do not use it, download node manually.
 # PACKAGE_smartdns-ui:node/host
-PKG_BUILD_DEPENDS:=PACKAGE_smartdns-ui:rust/host
+ifneq ($(wildcard $(INCLUDE_DIR)/rust-package.mk),)
+  RUST_MK_DIR:=$(INCLUDE_DIR)
+else
+  RUST_MK_DIR:=$(TOPDIR)/feeds/packages/lang/rust
+  PKG_BUILD_DEPENDS+=PACKAGE_smartdns-ui:rust/host
+endif
 
-include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
+include $(RUST_MK_DIR)/rust-package.mk
 include $(INCLUDE_DIR)/package.mk
 
 MAKE_VARS += VER=$(PKG_VERSION)
