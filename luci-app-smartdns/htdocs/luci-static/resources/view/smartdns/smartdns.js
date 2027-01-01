@@ -27,7 +27,7 @@
 'require dom';
 
 var statusHelper = '/usr/libexec/smartdns-status';
-var subscriptionScript = '/usr/share/smartdns/subscription.sh';
+var initScript = '/etc/init.d/smartdns';
 
 // The helper prints "<state> <port> <Web UI address>", "updating" while a list
 // is downloaded and "list <section> <domains> <time> <failure>" for every list, see package/luci/files/root/usr/libexec/smartdns-status.
@@ -37,13 +37,14 @@ function getStatus() {
 	}), '').then(function (res) {
 		var lines = String(res).trim().split('\n');
 		var f = lines[0].trim().split(' ');
-		var status = { state: f[0], port: f[1], ui: f[2], lists: {}, updating: false };
+		var status = { state: f[0], port: f[1], ui: f[2], lists: {}, updating: false, updatingId: '' };
 		lines.slice(1).forEach(function (line) {
 			var d = line.split(' ');
 			if (d[0] === 'list') {
 				status.lists[d[1]] = { count: +d[2], time: +d[3], error: d[4] };
 			} else if (d[0] === 'updating') {
 				status.updating = true;
+				status.updatingId = d[1] || '';
 			}
 		});
 		return status;
@@ -91,7 +92,7 @@ var statusStyles = {
 var listErrors = {
 	download: _('Download failed'),
 	html: _('An HTML page instead of a list'),
-	empty: _('No domains in the file'),
+	empty: _('No supported domains in the file'),
 	url: _('The address is not http or https')
 };
 
@@ -978,7 +979,7 @@ function addGroups(ms, status, forwarding) {
 
 function addSubscriptions(ms, status) {
 	var s = gridSection(ms, 'block', '__subscriptions__', 'block-subscription', _('Subscriptions'),
-		_('Domain lists, hosts files and AdGuard rules are recognised. Only rules for whole domains are used. '
+		_('Domain lists, hosts files, AdGuard rules and SmartDNS address rules are recognised. Only rules for whole domains are used. '
 			+ 'Downloaded after saving and applying.'));
 	var o;
 
@@ -1019,7 +1020,7 @@ function addSubscriptions(ms, status) {
 	o.inputtitle = _('Update now');
 	o.inputstyle = 'apply';
 	o.onclick = function () {
-		return fs.exec(subscriptionScript, ['update'])
+		return fs.exec(initScript, ['update_subscriptions'])
 			.catch(function (e) { ui.addNotification(null, E('p', e.message), 'error') });
 	};
 }
@@ -1244,8 +1245,10 @@ return view.extend({
 					});
 					document.querySelectorAll('[data-list-state]').forEach(function (node) {
 						var section_id = node.getAttribute('data-list-state');
-						dom.content(node, res.updating ? _('Updating ...')
-							: listState(res.lists[section_id], uci.get('smartdns', section_id, 'enabled') !== '0'));
+						var enabled = uci.get('smartdns', section_id, 'enabled') !== '0';
+						var is_updating = enabled && res.updating && (!res.updatingId || res.updatingId === section_id);
+						dom.content(node, is_updating ? _('Updating ...')
+							: listState(res.lists[section_id], enabled));
 					});
 				});
 			};

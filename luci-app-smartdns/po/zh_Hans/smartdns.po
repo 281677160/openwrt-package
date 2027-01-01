@@ -114,9 +114,9 @@ msgstr "下载失败"
 msgid "An HTML page instead of a list"
 msgstr "得到的是网页而不是列表"
 
-#: smartdns.js:94
-msgid "No domains in the file"
-msgstr "文件中没有域名"
+#: smartdns.js:95
+msgid "No supported domains in the file"
+msgstr "文件中没有受支持的域名"
 
 #: smartdns.js:95
 msgid "The address is not http or https"
@@ -358,6 +358,14 @@ msgstr "数据包标记"
 #: smartdns.js:483
 msgid "Set mark on packets."
 msgstr "设置数据包标记。"
+
+#: smartdns.js:490
+msgid "Mark format error, must be decimal or 0x hex."
+msgstr "标记值格式错误，请输入十进制数或以 0x 开头的十六进制数。"
+
+#: smartdns.js:493
+msgid "Mark value out of range (0 - 0xffffffff)."
+msgstr "标记值超出范围（0 至 0xffffffff）。"
 
 #: smartdns.js:488
 msgid "Use Proxy"
@@ -622,11 +630,12 @@ msgstr "只对本组生效。"
 msgid "Subscriptions"
 msgstr "订阅列表"
 
-#: smartdns.js:972
+#: smartdns.js:982
 msgid ""
-"Domain lists, hosts files and AdGuard rules are recognised. Only rules for "
-"whole domains are used. Downloaded after saving and applying."
-msgstr "支持域名列表、hosts 和 AdGuard 格式，自动识别。只使用针对整个域名的规则。保存并应用后下载。"
+"Domain lists, hosts files, AdGuard rules and SmartDNS address rules are "
+"recognised. Only rules for whole domains are used. Downloaded after saving "
+"and applying."
+msgstr "自动识别域名列表、hosts 文件、AdGuard 规则和 SmartDNS address 规则。仅使用针对整个域名的规则。保存并应用后下载。"
 
 #: smartdns.js:987 smartdns.js:1708
 msgid "URL"

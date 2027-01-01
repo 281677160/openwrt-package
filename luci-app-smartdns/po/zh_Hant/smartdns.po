@@ -115,9 +115,9 @@ msgstr "下載失敗"
 msgid "An HTML page instead of a list"
 msgstr "得到的是網頁而不是清單"
 
-#: smartdns.js:94
-msgid "No domains in the file"
-msgstr "檔案中沒有網域"
+#: smartdns.js:95
+msgid "No supported domains in the file"
+msgstr "檔案中沒有支援的網域"
 
 #: smartdns.js:95
 msgid "The address is not http or https"
@@ -371,6 +371,14 @@ msgstr "封包標記"
 #: smartdns.js:483
 msgid "Set mark on packets."
 msgstr "設定封包標記。"
+
+#: smartdns.js:490
+msgid "Mark format error, must be decimal or 0x hex."
+msgstr "標記值格式錯誤，請輸入十進位數或以 0x 開頭的十六進位數。"
+
+#: smartdns.js:493
+msgid "Mark value out of range (0 - 0xffffffff)."
+msgstr "標記值超出範圍（0 至 0xffffffff）。"
 
 #: smartdns.js:488
 msgid "Use Proxy"
@@ -641,11 +649,12 @@ msgstr "只對本群組生效。"
 msgid "Subscriptions"
 msgstr "訂閱清單"
 
-#: smartdns.js:972
+#: smartdns.js:982
 msgid ""
-"Domain lists, hosts files and AdGuard rules are recognised. Only rules for "
-"whole domains are used. Downloaded after saving and applying."
-msgstr "支援網域清單、hosts 和 AdGuard 格式，自動識別。只使用針對整個網域的規則。儲存並套用後下載。"
+"Domain lists, hosts files, AdGuard rules and SmartDNS address rules are "
+"recognised. Only rules for whole domains are used. Downloaded after saving "
+"and applying."
+msgstr "自動識別網域清單、hosts 檔案、AdGuard 規則和 SmartDNS address 規則。僅使用針對整個網域的規則。儲存並套用後下載。"
 
 #: smartdns.js:987 smartdns.js:1708
 msgid "URL"
